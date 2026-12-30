@@ -10,7 +10,7 @@ const experience = [
   { name: "RTX/Raytheon capstone", role: "Product Manager, Lead Product Designer", when: "2026" },
   { name: "Project Tomorrow", role: "UX Research Intern", when: "2026" },
   { name: "Figma", role: "Campus Leader", when: "2025 to 2026" },
-  { name: "Collette’s Children’s Home", role: "Product Designer", when: "2024 to 2025" },
+  { name: "Colette’s Children’s Home", role: "Product Designer", when: "2024 to 2025" },
 ];
 
 export default function AboutPage() {

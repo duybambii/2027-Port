@@ -6,6 +6,9 @@
   - `color` and `ink` are the folder color and the text color on top of it.
   - `art` picks a drawing from src/components/ProjectArt.tsx.
 */
+// An image or silent video in public/work. A video needs a still with the same name, ending in .webp.
+export type Media = { src: string; alt: string; caption?: string; width: number; height: number };
+
 export type Project = {
   slug: string;
   title: string;
@@ -16,7 +19,7 @@ export type Project = {
   ink: string;
   art: "quota" | "airspace" | "intake" | "route" | "yarn";
   facts: { label: string; detail: string }[];
-  sections: { heading: string; text: string[]; list?: string[] }[];
+  sections: { heading: string; text: string[]; list?: string[]; media?: Media }[];
   results?: { label: string; value: string; note: string }[];
   link?: { label: string; href: string };
 };
@@ -108,6 +111,12 @@ export const projects: Project[] = [
           "Investigators study incidents on flat radar displays, then rebuild the scene in their heads. I interviewed more than 10 investigators and analysts and mapped how they work today.",
           "The data wasn’t missing. Their tools were good at showing data and weak at showing how it relates.",
         ],
+        media: {
+          src: "/work/eav-flight.mp4",
+          alt: "Flying beside an aircraft in the 3D airspace, with colored trails showing each flight path.",
+          width: 1280,
+          height: 720,
+        },
       },
       {
         heading: "Let the airspace do the explaining",
@@ -119,6 +128,13 @@ export const projects: Project[] = [
           "You fly or teleport to the angle you need, and open an aircraft’s details only when you want them.",
           "Replay lets you scrub to any moment, pause it, or change the speed.",
         ],
+        media: {
+          src: "/work/eav-replay.mp4",
+          alt: "The replay controls and plane search panel inside the headset, above a flight path.",
+          caption: "Replay controls and plane search, inside the headset.",
+          width: 1280,
+          height: 718,
+        },
       },
       {
         heading: "Where it went",
@@ -136,7 +152,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cch",
-    title: "Collette’s Children’s Home",
+    title: "Colette’s Children’s Home",
     summary: "Moving a shelter from paper intake to one private, reliable record.",
     type: "Nonprofit platform",
     year: "2025",
@@ -165,18 +181,39 @@ export const projects: Project[] = [
           "Case managers needed accurate information fast.",
           "Admins needed clean data they could export.",
         ],
+        media: {
+          src: "/work/cch-profile.mp4",
+          alt: "A case manager opens a sample client profile, edits the details and saves them.",
+          caption: "Editing a client profile, shown with sample data.",
+          width: 1280,
+          height: 910,
+        },
       },
       {
         heading: "Ask before changing the record",
         text: [
           "Case managers request a correction, and an admin approves it before the main record changes. Those requests sit at the top of the admin dashboard so nobody misses them.",
         ],
+        media: {
+          src: "/work/cch-requests.webp",
+          alt: "The admin dashboard, with a highlighted edit request table above the client table.",
+          caption: "Edit requests sit above everything else. All records are sample data.",
+          width: 2092,
+          height: 1517,
+        },
       },
       {
         heading: "Forms for a hard day",
         text: [
           "Clients fill out intake on an iPad, often under stress. We grouped related questions, made touch targets large, let people go back, and added a review step and warmer wording.",
         ],
+        media: {
+          src: "/work/cch-intake.webp",
+          alt: "The three intake steps: grouped questions, a review, and a confirmation.",
+          caption: "Grouped questions, then a review, then a clear confirmation.",
+          width: 2200,
+          height: 1535,
+        },
       },
       {
         heading: "What I learned",
@@ -258,6 +295,12 @@ export const projects: Project[] = [
         text: [
           "In Thread, each worry becomes a tight knot of yarn. When you’re ready to resolve it, it untangles into a colorful stitch. Over time, the thread becomes a record of what you’ve already made it through.",
         ],
+        media: {
+          src: "/work/thread-flow.mp4",
+          alt: "Thread's screens: tying a knot in red yarn, checking in on it, and resolving it into a stitch.",
+          width: 1200,
+          height: 900,
+        },
       },
       {
         heading: "The idea we threw out",

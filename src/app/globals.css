@@ -77,6 +77,14 @@
     }
   }
 
+  .media {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: #f1efed;
+  }
+
   /* The drawer: folders overlap, and each one covers the lower part of the one behind it. */
   .drawer {
     --strip: 13.5rem; /* how much of each folder shows */

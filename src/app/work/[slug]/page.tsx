@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
+import Image from "next/image";
+import Clip from "@/components/Clip";
 import Folder from "@/components/Folder";
 import ProjectArt from "@/components/ProjectArt";
 import { projects } from "@/content/projects";
@@ -82,6 +84,23 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 </ul>
               )}
             </div>
+            {s.media && (
+              <figure className="pt-4 md:col-span-2">
+                {s.media.src.endsWith(".mp4") ? (
+                  <Clip media={s.media} />
+                ) : (
+                  <Image
+                    src={s.media.src}
+                    alt={s.media.alt}
+                    width={s.media.width}
+                    height={s.media.height}
+                    sizes="(min-width: 76rem) 70rem, 92vw"
+                    className="media"
+                  />
+                )}
+                {s.media.caption && <figcaption className="pt-3 text-[0.9375rem] text-soft">{s.media.caption}</figcaption>}
+              </figure>
+            )}
           </section>
         ))}
 
