@@ -2,6 +2,8 @@
 const SITE='https://jerrydn.com';
 // The corner of the drive's screen. open: a short availability line, such as 'Open to summer roles'. It replaces the 'now' line once it is filled in.
 const STATUS={zone:'America/Los_Angeles',now:'Working on this drive',open:null};
+// Where you are, for the clock and weather on the cloud sticker. The weather comes from open-meteo.com, which is free and needs no key.
+const PLACE={name:'the Bay Area',lat:37.77,lon:-122.42};
 // The black card that previews a page when you hover over its name on the drive. Set to false for the color change alone.
 const HOVER_CARDS=true;
 // The film roll that plays on the screen when the drive is left alone. Names of .jpg files in media/, landscape works best.
@@ -50,11 +52,15 @@ const FOLDERS=[
 // say shows on hover. under is the surprise you find by peeling the sticker off. peel is the corner it lifts from.
 const STICKERS=[
  {id:'ny',img:'st-ny',side:'f',x:1.56,y:-1.42,w:.94,h:1.04,r:-.1,peel:[1,-1],say:'Two letters, *tied together*.',under:'I helped design a journal that ties your worries into *a knot*. It took *first place*.'},
- {id:'me',side:'f',x:.38,y:-2.1,w:1.12,h:1.03,r:-.07,peel:[1,-1],say:'Hi, *that\'s me*.',under:'Same face, *in real life*.',photo2:'jerry'},
+ {id:'me',side:'f',x:.38,y:-2.1,w:1.12,h:1.03,r:-.07,peel:[1,-1],say:'Hi, *that\'s me*.',under:'Little secret: I have *four dogs*.'},
  {id:'ball',img:'st-ball',side:'f',x:-.5,y:-2.58,w:.56,h:.56,r:.16,peel:[-1,-1],say:'Always playing *two at once*.',under:'I studied *psychology and informatics*. Design turned out to be the bridge.'},
- {id:'bill',img:'st-bill',side:'f',x:1.4,y:-2.4,w:1.24,h:.54,r:.07,peel:[1,1],say:'Isn\'t it crazy *how much this controls us?*',under:'A student project of mine once secured *$15k*. Crazy indeed.'},
+ {id:'pomegranate',img:'st-pomegranate',fresh:1,side:'f',x:1.42,y:-2.36,w:.86,h:.91,r:.1,peel:[1,1],say:'One fruit, *hundreds of seeds*.',under:'What I believe: *the best technology feels effortlessly human*.'},
+ // the cloud shows the time and weather for PLACE instead of a line of text
+ {id:'cloud',img:'st-cloud',side:'f',x:-1.27,y:-2.64,w:.86,h:.59,r:-.05,peel:[-1,1],say:'Bay Area time and weather',under:'The fog here has a name. *It\'s Karl*.'},
  {id:'owner',side:'b',x:-.05,y:1.72,w:3.1,h:1.45,r:.06,peel:[1,1],photo:'jerry',say:'This drive belongs to *Jerry Nguyen*.',under:'If found, *please plug it in*.'},
  {id:'ciao',img:'st-ciao',side:'b',x:-.62,y:-.2,w:2.3,h:1.64,r:-.1,peel:[1,-1],say:'Ciao means hello *and* goodbye. Handy on a drive.',under:'I\'m always hunting for *good food*. Say ciao and bring a recommendation.',photo2:'coffee'},
  {id:'lab',side:'b',x:1.36,y:-.5,w:1.05,h:1.2,r:.14,peel:[1,1],say:'I lose sleep to *silly little side quests*.',under:'This whole drive is *one of them*.'},
- {id:'camera',side:'b',x:.72,y:-1.86,w:1.3,h:1.04,r:.09,peel:[-1,1],say:'Outside of design, I\'m *taking film photos*.',under:'No undo, no delete. *Good practice* for a designer.'}
+ {id:'camera',side:'b',x:.72,y:-1.86,w:1.3,h:1.04,r:.09,peel:[-1,1],say:'Outside of design, I\'m *taking film photos*.',under:'No undo, no delete. *Good practice* for a designer.'},
+ {id:'monkey',img:'st-monkey',fresh:1,side:'b',x:-1.08,y:-1.82,w:1.3,h:1.163,r:.08,peel:[1,1],say:'Born in the *Year of the Monkey*.',under:'*Tuổi Thân*, the Monkey, in the Vietnamese zodiac.'},
+ {id:'chicken',img:'st-chicken',fresh:1,side:'b',x:1.38,y:.62,w:.94,h:.993,r:-.09,peel:[1,-1],say:'*Stardew Valley* is one of my favorite games.',under:'Other games *I love*',list:['God of War','Elden Ring','League of Legends','Overwatch']}
 ];
