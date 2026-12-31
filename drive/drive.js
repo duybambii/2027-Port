@@ -46,12 +46,24 @@ function draw(){
     const m=shots(x),cards=[];m.forEach((o,j)=>{cards.push(`<li class="shot" style="--ar:${o.ar||1.42}">${shotTag({...o,fit:x.id==='dial'?'fit':''},x.name)}</li>`);
       if(j===0&&x.stats?.length)cards.push(`<li class="facts"><dl>${x.stats.map(([a,b])=>`<div><dt>${esc(b)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl></li>`)});
     if(m.length){if(x.text)cards.push(`<li class="words">${x.text.map(t=>`<p>${esc(t)}</p>`).join('')}</li>`);if(x.url)cards.push(`<li class="more"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.cta)}<b aria-hidden="true">↗</b></a></li>`)}
-    return`<section class="file" data-i="${i}" style="--r:${Math.min(i,2)}"><div class="cap"><h2>${esc(x.meta?x.name:x.title)}</h2>${x.meta?`<p class="one">${esc(x.title)}. <span>${esc(x.meta)}.</span></p>`:''}</div>${m.length?`<ul class="strip" tabindex="0" aria-label="${esc(x.name)} gallery">${cards.map((c,j)=>c.replace('<li ',`<li data-j="${j}" `)).join('')}</ul>`:`<div class="cap">${(x.text||[]).map(t=>`<p class="txt">${esc(t)}</p>`).join('')}${x.todo?`<p class="todo">${esc(x.todo)}</p>`:''}${x.url?`<a class="go" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.cta)}</a>`:''}</div>`}</section>`}).join('');
-  play.disconnect();doc.querySelectorAll('video').forEach(v=>play.observe(v));doc.querySelectorAll('.strip').forEach(s=>{let L=0;s.addEventListener('scroll',()=>{bend(s);rev(s.scrollLeft-L,.7);L=s.scrollLeft;reading()},{passive:true});drag(s);bend(s)});mark(file,true);setTimeout(reading,still?60:900);
+    const few=cards.length<4&&!small();if(few)cards.push(...cards.splice(0,1)); // a short gallery ends on its picture, so that is what bends into the glass
+    return`<section class="file" data-i="${i}" style="--r:${Math.min(i,2)}"><div class="cap"><h2>${esc(x.meta?x.name:x.title)}</h2>${x.meta?`<p class="one">${esc(x.title)}. <span>${esc(x.meta)}.</span></p>`:''}</div>${m.length?`<div class="bow"><ul class="strip${few?' few':''}" tabindex="0" aria-label="${esc(x.name)} gallery">${cards.map((c,j)=>c.replace('<li ',`<li data-j="${j}" `)).join('')}</ul><div class="melt" aria-hidden="true"><i></i><i></i><i></i></div></div>`:`<div class="cap">${(x.text||[]).map(t=>`<p class="txt">${esc(t)}</p>`).join('')}${x.todo?`<p class="todo">${esc(x.todo)}</p>`:''}${x.url?`<a class="go" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.cta)}</a>`:''}</div>`}</section>`}).join('');
+  bow();play.disconnect();doc.querySelectorAll('video').forEach(v=>play.observe(v));doc.querySelectorAll('.strip').forEach(s=>{let L=0;s.addEventListener('scroll',()=>{bend(s);rev(s.scrollLeft-L,.7);L=s.scrollLeft;reading()},{passive:true});drag(s);bend(s)});mark(file,true);setTimeout(reading,still?60:900);
 }
 const arrow='<svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg>';
-function bend(s){ // cards swing away as they reach the edge of the page
-  const W=s.clientWidth;if(!W)return;const X=s.scrollLeft;for(const c of s.children){const u=(c.offsetLeft-X)/W,k=still||small()?0:clamp((u-.52)/.5,0,1);c.style.setProperty('--b',(-26*k).toFixed(2)+'deg');c.style.setProperty('--z',(1+.05*k).toFixed(3))}}
+function bend(s){ // cards swing towards you as they reach the edge of the page, harder and harder
+  const W=s.clientWidth;if(!W)return;const X=s.scrollLeft,most=bowed?20:40;for(const c of s.children){const u=(c.offsetLeft-X)/W,k=still||small()?0:clamp((u-.4)/.6,0,1)**1.4;c.style.setProperty('--b',(-most*k).toFixed(2)+'deg')}}
+// The last stretch of every gallery is bent like a lens. A picture of how far to move each pixel drives an SVG filter, so photos, videos and text all curve together.
+// Safari is too slow at this, so there the cards only swing.
+const bowed=!/^((?!chrome|chromium|android|crios).)*safari/i.test(navigator.userAgent);
+const bowS=document.createElementNS('http://www.w3.org/2000/svg','svg');bowS.setAttribute('width',0);bowS.setAttribute('height',0);bowS.style.position='absolute';bowS.setAttribute('aria-hidden','true');B.append(bowS);let bowKey='';
+function bow(){const s=doc.querySelector('.bow');if(!s||!bowed||small()){B.classList.remove('bent');return}const W=s.offsetWidth,H=s.offsetHeight,key=W+'x'+H;B.classList.add('bent');if(key===bowKey||!W)return;bowKey=key;
+  // eight bits are too coarse for a smooth curve, so a second picture carries what the first one rounds away
+  const S=200,Q=S/255,make=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');return{c,g,I:g.createImageData(W,H)}},A=make(),F=make(),put=(i,k,v)=>{const q=Math.round(127.5+v/Q);A.I.data[i+k]=q;F.I.data[i+k]=127.5+(v-(q-127.5)*Q)/2*255};
+  for(let x=0;x<W;x++){const t=clamp((x/W-.68)/.32,0,1),m=1+.45*t**2,dx=-58*t**2;for(let y=0;y<H;y++){const i=(y*W+x)*4;put(i,0,dx);put(i,1,(y-H/2)*(1/m-1));A.I.data[i+3]=F.I.data[i+3]=255}}
+  for(const o of[A,F])o.g.putImageData(o.I,0,0);const im=(o,r)=>`<feImage href="${o.c.toDataURL()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="${r}"/>`,mv=(a,b,s)=>`<feDisplacementMap in="${a}" in2="${b}" scale="${s}" xChannelSelector="R" yChannelSelector="G"`;
+  bowS.innerHTML=`<filter id="bow" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB">${im(A,'a')}${im(F,'f')}${mv('SourceGraphic','a',S)} result="b"/>${mv('b','f',2)}/></filter>`}
+addEventListener('resize',()=>setTimeout(bow,60));$('#panel').addEventListener('transitionend',e=>{if(e.target===panel&&paged){bow();doc.querySelectorAll('.strip').forEach(bend)}});
 let pulled=false;function drag(s){let x=null,l=0,v=0,id=0;s.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;v=0;pulled=false;cancelAnimationFrame(id)});
   addEventListener('pointermove',e=>{if(x===null||!s.isConnected)return;const d=e.clientX-x;if(Math.abs(d)>3||pulled){if(!pulled){pulled=true;s.classList.add('drag')}s.scrollLeft-=d;v=d;x=e.clientX}});
   addEventListener('pointerup',()=>{if(x===null)return;x=null;const f=()=>{v*=.93;s.scrollLeft-=v;if(Math.abs(v)>.5)id=requestAnimationFrame(f);else s.classList.remove('drag')};f()});s.addEventListener('dragstart',e=>e.preventDefault());s.addEventListener('click',e=>{if(pulled){e.preventDefault();pulled=false}},true)}
@@ -276,16 +288,22 @@ function tint(now,dt,ease){
   paperU.base.value.copy(hues[hue]);inkU.bw.value=+(hue!==HOME);
   for(let i=0;i<WAVES;i++){const w=waves[i],o=paperU.wo.value[i];if(!w){o.z=-99;continue}const t=clamp((now-w.t)/FADE,0,1);o.set(w.x,w.y,-1.1+(w.R+2.3)*(t*t*(3-2*t)*.55+t*(2-t)*.45));paperU.wc.value[i].copy(hues[w.i]);inkU.ww.value[i]=+(w.i!==HOME)}
   if(!(down&&down.k==='hand'))hand-=hand*ease(110);
-  inkU.film.value=nap>.5?1:0;inkU.dark.value=awake*(off?.1:1)>.45?0:1}
+  inkU.idle.value=off?0:seg(nap,.4,.95);if(!still&&nap>.3)inkU.clock.value+=dt/1000;inkU.dark.value=awake*(off?.1:1)>.45?0:1}
 // Lettering is drawn dark, then turned white wherever the screen behind it is coloured or asleep. `keep` is the logo, which is never recoloured.
-st.premultiplyAlpha=true;const inkU={m:{value:st},film:{value:0},dark:{value:1},bw:{value:0},ww:{value:[0,0,0,0,0]},wo:paperU.wo,keep:{value:new T.Vector4()}};
-// Film roll: what the glass shows when nobody is around.
-const reel=FILM.map(n=>{const i=new Image;i.src=`media/${n}.jpg`;return i});
-function film(g,now){const A=800,H2=534,gap=34,step=A+gap,u=(now-napAt)/3800,b=Math.floor(u),f=still?0:io3(clamp((u-b)*3800/750-0,0,1)),s=(b+f-1)*step;g.save();g.translate(CW/2,CH/2);g.rotate(-.035);g.fillStyle='#14110e';g.fillRect(-700,-378,1400,756);
-  for(let j=b-2;j<=b+2;j++){const x=j*step-s,im=reel[mod(j,reel.length)];g.save();g.beginPath();g.roundRect(x-A/2,-H2/2,A,H2,14);g.clip();g.fillStyle='#000';g.fillRect(x-A/2,-H2/2,A,H2);if(im.naturalWidth){const k=Math.max(A/im.naturalWidth,H2/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.drawImage(im,x-w/2,-h/2,w,h);}g.restore();
-    g.fillStyle='#d8903c';g.font='500 26px Barlow, sans-serif';const m=mod(j,36)+1;g.fillText('JDN 400',x-A/2+10,-360);g.fillText(m+'',x+40,-360);g.fillText(m+'A',x+A/2-60,360)}
-  g.fillStyle='#e8e3d8';const c=step/9;for(let x=-700-mod(s,c);x<760;x+=c)for(const y of[-338,288]){g.beginPath();g.roundRect(x,y,42,50,10);g.fill()}g.restore()}
-const panelM=flat(SW,SH,new T.ShaderMaterial({uniforms:inkU,transparent:true,premultipliedAlpha:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;uniform float film,dark,bw,ww[5];uniform vec3 wo[5];uniform vec4 keep;void main(){vec4 c=texture2D(m,u);vec2 p=(u-.5)*vec2(3.7,3.317);float w=bw;for(int i=0;i<5;i++)w=mix(w,ww[i],smoothstep(-.05,.5,wo[i].z-length(p-wo[i].xy)));w=max(w,dark);if(film>.5||(u.x>keep.x&&u.x<keep.z&&u.y>keep.y&&u.y<keep.w))w=0.;gl_FragColor=vec4(mix(c.rgb,vec3(c.a),w),c.a);}'}),SX,SY,F+.012);
+st.premultiplyAlpha=true;const inkU={m:{value:st},wall:{value:null},idle:{value:0},clock:{value:0},dark:{value:1},bw:{value:0},ww:{value:[0,0,0,0,0]},wo:paperU.wo,keep:{value:new T.Vector4()}};
+// The idle wall: a masonry of pictures on one seamless sheet. The shader leans it back in perspective, drifts each column at its own pace and melts the bottom edge like thick glass.
+const wallC=canvas(1280,2048,()=>{}),wallT=tex(wallC);wallT.colorSpace=T.NoColorSpace;wallT.wrapS=wallT.wrapT=T.RepeatWrapping;wallT.minFilter=T.LinearMipmapLinearFilter;wallT.anisotropy=aniso;inkU.wall.value=wallT;
+Promise.all(WALL.map(n=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=`media/${n}.jpg`}))).then(I=>{I=I.filter(Boolean);const g=wallC.getContext('2d'),C=5,cw=256,gap=20,H=2048;g.fillStyle='#f7f6f2';g.fillRect(0,0,1280,H);if(!I.length)return;
+  const cuts=[[.27,.2,.31,.22],[.21,.33,.2,.26],[.3,.23,.19,.28],[.2,.28,.24,.28],[.25,.2,.32,.23]];let n=0;
+  for(let c=0;c<C;c++){let y=c*137%H;cuts[c].forEach((f,j)=>{const im=I[n++%I.length],h=f*H-gap,w=cw-gap,x=c*cw+gap/2;for(const Y of[y,y-H]){g.save();g.beginPath();g.roundRect(x,Y+gap/2,w,h,18);g.clip();const k=Math.max(w/im.width,h/im.height);g.drawImage(im,x+w/2-im.width*k/2,Y+gap/2+h/2-im.height*k/2,im.width*k,im.height*k);g.restore()}y+=f*H})}
+  wallT.needsUpdate=true});
+const wallFS=`uniform sampler2D wall;uniform float idle,clock;
+vec2 lean(vec2 p){float r=.16+.03*sin(clock*.11),a=-.44+.05*sin(clock*.13),b=.30+.06*sin(clock*.09);vec3 X=vec3(cos(r)*cos(b),sin(r),-cos(r)*sin(b)),Y=vec3(-sin(r),cos(r)*cos(a),sin(a));X=normalize(X);Y=normalize(Y-X*dot(X,Y));vec3 n=cross(X,Y),c=vec3(0.,0.,4.6),d=vec3(p,-4.6),h=c-d*dot(c,n)/dot(d,n);vec2 q=vec2(dot(h,X),dot(h,Y));q.x+=.035*q.y*q.y;return q;}
+vec3 tile(vec2 p){vec2 q=lean(p);float f=q.x/1.12+40.,c=mod(floor(f),5.),s=mod(c,2.)<.5?.030:.021;vec2 g=vec2(f/5.,q.y/8.96);return textureGrad(wall,vec2((c+fract(f))/5.,g.y-clock*(s+c*.0022)),dFdx(g),dFdy(g)).rgb;}
+vec4 idleWall(vec2 p){vec2 v=abs(p)-vec2(1.83,1.64)+.27;float e=length(max(v,0.))+min(max(v.x,v.y),0.)-.27,k=1.-smoothstep(0.,.78,p.y+1.64);k=k*k*(3.-2.*k);vec3 o;
+ if(k<.004)o=tile(p);else{vec3 s=vec3(0.);float W=0.;vec2 c=p+vec2(0.,k*.22);for(int i=0;i<30;i++){float r=sqrt((float(i)+.5)/30.),t=float(i)*2.39996;vec2 j=vec2(cos(t)*.11,sin(t)*.24)*r*k;float w=1.-.6*r;s.r+=tile(c+j*1.15+vec2(.035,.03)*k).r*w;s.g+=tile(c+j).g*w;s.b+=tile(c+j*.9-vec2(.035,.03)*k).b*w;W+=w;}o=s/W;o+=.05*k;}
+ o*=1.-.05*smoothstep(-.16,0.,e);float a=idle*smoothstep(.006,-.006,e);return vec4(o*a,a);}`;
+const panelM=flat(SW,SH,new T.ShaderMaterial({uniforms:inkU,transparent:true,premultipliedAlpha:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:wallFS+'varying vec2 u;uniform sampler2D m;uniform float dark,bw,ww[5];uniform vec3 wo[5];uniform vec4 keep;void main(){vec4 c=texture2D(m,u);vec2 p=(u-.5)*vec2(3.7,3.317);float w=bw;for(int i=0;i<5;i++)w=mix(w,ww[i],smoothstep(-.05,.5,wo[i].z-length(p-wo[i].xy)));w=max(w,dark);if((u.x>keep.x&&u.x<keep.z&&u.y>keep.y&&u.y<keep.w))w=0.;gl_FragColor=vec4(mix(c.rgb,vec3(c.a),w),c.a);if(idle>.001){vec4 o=idleWall(p);gl_FragColor=o+gl_FragColor*(1.-o.a);}}'}),SX,SY,F+.012);
 parts.screen=[bz,paperM,panelM];
 // the face, with a thin white edge so it reads on any colour
 const mug=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='media/face.svg'}),FR=1199/1316;
@@ -294,12 +312,12 @@ const logo=edged(520,16);let faceX=72;
 hitX=()=>{const o=local(from,0);return o?((o.x-SX)/SW+.5)*CW:null}; // where on the glass the last press landed
 function drawLogo(g,x,y,w){const h=w*logo.height/logo.width;g.drawImage(logo,x,y,w,h);inkU.keep.value.set(x/CW,1-(y+h)/CH,(x+w)/CW,1-y/CH)}
 const GREY=[138,138,144],tones=FOLDERS.map(f=>[1,3,5].map(i=>parseInt(f.screen.slice(i,i+2),16))),INK='#151515';let wasOpened=false,openedAt=-1e9,rowMove=false,rowT=0;
-const rowA=[0,0,0,0,0,0];let listKey='',listAt=0,factOf=null,factAt=0,napAt=0;
+const rowA=[0,0,0,0,0,0];let listKey='',listAt=0,factOf=null,factAt=0;
 const pacific=()=>new Date().toLocaleTimeString('en-US',{timeZone:STATUS.zone,hour:'numeric',minute:'2-digit'});
 function screen(now,t,lit){
  const g=sg;g.clearRect(0,0,CW,CH);if(lit<=0)return void(st.needsUpdate=true);g.globalAlpha=lit;if(off){g.fillStyle='#ffffffb0';g.font='400 50px Barlow, sans-serif';g.textAlign='center';g.fillText('Drive disconnected',CW/2,CH/2);g.textAlign='left';g.globalAlpha=1;st.needsUpdate=true;return}
- // going to sleep the menu fades out, then the film fades in; waking is the same in reverse
- if(nap>.5){g.globalAlpha=seg(nap,.55,.95);film(g,now);g.globalAlpha=1;st.needsUpdate=true;return}
+ // going to sleep the menu fades out, then the wall of pictures fades in; waking is the same in reverse
+ if(nap>.5){st.needsUpdate=true;return}
  if(nap>0){lit*=1-seg(nap,.05,.45);g.globalAlpha=lit}
  const mt=now-mountAt;if(mt<1500){const p=clamp(mt/1200,0,1);g.fillStyle=INK;g.font='400 52px Barlow, sans-serif';g.fillText(p<1?'Remounting…':'Welcome back',60,360);for(let i=0;i<36;i++){g.fillStyle=i<p*36?INK:'#15151524';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.globalAlpha=1;st.needsUpdate=true;return}
  g.textBaseline='middle';g.fillStyle=INK;
@@ -430,7 +448,9 @@ const cable=new T.Group();L[5].add(cable);cable.position.x=PX;const tip=pill(.5,
 const bodyM=new T.MeshPhysicalMaterial({color:0x9c1029,roughness:.5,envMapIntensity:.6}),plug=pill(.72,.32,.55,bodyM);plug.position.y=-H/2-.1;cable.add(plug);
 const neck=new T.Mesh(new T.CylinderGeometry(.115,.09,.3,24),bodyM);neck.position.y=-H/2-.78;cable.add(neck);
 const curve=new T.CatmullRomCurve3([[0,-.8,0],[0,-1.4,0],[-.25,-2.2,.1],[-1.1,-3.1,.2],[-2.1,-4.3,.1],[-2.3,-7,0]].map(([x,y,z])=>new T.Vector3(x,-H/2+y,z)));
-cable.add(new T.Mesh(new T.TubeGeometry(curve,90,.078,14),bodyM));
+const cordA=curve.getPoints(6),cordB=[[0,-.9],[.02,-1.3],[.42,-1.72],[1.15,-1.8],[2.2,-1.62],[4,-1.3],[8,-.7]].map(([x,y])=>new T.Vector3(x,-H/2+y,0)),cord=new T.Mesh(new T.TubeGeometry(curve,90,.078,14),bodyM);cable.add(cord);let cordK=0;
+// on the home page the cable hangs down. On open pages it bends off to the right, clear of the menu
+function bendCord(k){if(Math.abs(k-cordK)<.002&&!(k===0&&cordK))return;cordK=k;cord.geometry.dispose();cord.geometry=new T.TubeGeometry(k?new T.CatmullRomCurve3(cordA.map((p,i)=>p.clone().lerp(cordB[i],k))):curve,90,.078,14)}
 
 const shade=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex(canvas(256,256,g=>{const q=g.createRadialGradient(128,128,20,128,128,128);q.addColorStop(0,'rgba(0,0,0,.42)');q.addColorStop(.55,'rgba(0,0,0,.17)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)})),transparent:true,depthWrite:false,toneMapped:false}));shade.scale.set(6.6,8,1);shade.position.set(.3,-.5,-2.7);rig.add(shade);
 
@@ -474,11 +494,11 @@ peeled=id=>{const c=curl[id];return{L:c.L,part:c.L/(2*reach(c,c.x,c.y))}};
 onGlass=e=>{if(flipped||!ready)return false;const p=local({x:e.clientX/innerWidth*2-1,y:e.clientY/innerHeight*2-1},0);return!!p&&Math.abs(p.x-SX)<SW/2&&Math.abs(p.y-SY)<SH/2};
 function live(now,t,dt,ease){
   // asleep after a while with nobody around
-  if(!napping&&ready&&!off&&!openTo&&!active&&!down&&now-lastMove>(paged?60000:22000)){napping=true;napAt=now}// falls asleep and wakes on a slow curve with no start or stop you can feel
+  if(!napping&&ready&&!off&&!openTo&&!active&&!down&&now-lastMove>(paged?60000:22000))napping=true;// falls asleep and wakes on a slow curve with no start or stop you can feel
   if(still){nap=napping?1:0}else{const w=napping?2.8:3.4,h=dt/1000;napV+=((napping-nap)*w*w-napV*2*w)*h;nap=clamp(nap+napV*h,0,1);if(!napping&&nap<.002)nap=napV=0}bob+=dt/lerp(1900,1500,nap);
   // the magnet settles, and the dial rides along with it
   rpm*=Math.exp(-dt/(off?380:900));if(rpm<.002)rpm=0;push*=Math.exp(-dt/90);if(!still)dialTurn+=rpm*rpm*.006*dt;
-  tint(now,dt,ease);paperU.on.value=awake*(off?.1:1)*(1-nap*.97);
+  tint(now,dt,ease);paperU.on.value=awake*(off?.1:1);
   // layers
   openV+=(openTo-openV)*ease(down&&down.k==='open'?40:230);if(openTo===0&&openV<.002)openV=0;const e=io3(openV);solid.visible=openV<.004;
   L.forEach((g,i)=>{slip[i]+=((hot===i&&openTo?1:0)-slip[i])*ease(110);g.position.z=(2.5-i)*1.36*e*(1+(still?0:Math.sin(now/1600+i*.8)*.012));g.position.x=slip[i]*.7;if(gut[i])gut[i].scale.z=Math.max(.02,e)});
@@ -508,13 +528,13 @@ function frame(now){
   rig.position.set((X-vw/2)*unit,(vh/2-Y)*unit,0);rig.scale.setScalar(k);
   const sk=now-shake,jolt=still?0:Math.exp(-sk/140)*Math.sin(sk/18)*.05,br=ready&&!still?Math.sin(bob):0;
   d.rotation.set(lerp(lerp(-.2,REST.x,go4),-1.02,e3)+pitch+sway.x+nap*.2,lerp(lerp(spin,REST.y+Math.PI*2,go4)+yaw+sway.y+(1-slide)*-1.1,Math.PI*2*Math.round((yaw+Math.PI*2)/(2*Math.PI)),e3),lerp(REST.z*go4+(1-slide)*.2,-.5,e3)+jolt-nap*.05);d.position.y=kick+jolt+br*(.035+nap*.03)-nap*.12;d.scale.setScalar(1+br*.006*(1+nap));
-  plug1+=((paged?1:0)-plug1)*ease(paged?170:260);cable.position.y=(1-plugIn)*-3.2-plug1*16-cut-e3*9;cable.rotation.z=still?0:Math.sin(now/900)*.05*Math.min(1,cut);cable.visible=plug1<.97&&openV<.9;shade.material.opacity=slide*.8;
+  plug1+=((paged?1:0)-plug1)*ease(paged?170:260);cable.position.y=(1-plugIn)*-3.2-cut-e3*9;cable.rotation.z=still?0:Math.sin(now/900)*.05*Math.min(1,cut);bendCord(plug1<.003?0:plug1>.997?1:plug1);cable.visible=openV<.9;shade.material.opacity=slide*.8;
   if(t>2&&!snapped){snapped=true;0}if(t>2.35&&!spun){spun=true;0}
   const on=t>2.35?seg(t,2.35,2.9):0;const lv=off?0:on*(1-.6*nap);led.material.emissiveIntensity=lv*2.4;glow.material.opacity=lv*.7;
   dialA+=(-dialTurn-dialA)*ease(130);dial.rotation.z=dialA;
   for(const[id,g]of[['prev',kPrev],['next',kNext]])g.position.z=F-.045*Math.max(0,1-(now-(press[id]??-1e9))/180);const dz=.05*Math.max(0,1-(now-(press.dial??-1e9))/200);dial.position.z=F-dz;dtop.position.z=F+.252-dz;
   if(ready&&!touched&&!still&&!napping&&!off&&!openTo&&now-lastDraw>60){const i=Math.floor(now/6500)%FOLDERS.length;if(i!==dir)dir=i}
-  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.01&&nap<.97?0:nap>.5?30:now-listAt<560||rowMove||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
+  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.01&&nap<.97?0:nap>.5?900:now-listAt<560||rowMove||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
   if(wasPaged!==paged+'/'+dir+menu){wasPaged=paged+'/'+dir+menu;relabel()}
   if(!ready)say(t<2?'Connecting':t<3.3?'Mounting personal drive…':t<6.8?'Scanning':'Ready');if(t>=6.9&&!ready){finish()}
   d.updateWorldMatrix(true,true);const fz=v.setFromMatrixColumn(d.matrixWorld,2).normalize().z;

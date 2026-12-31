@@ -6,8 +6,8 @@ const STATUS={zone:'America/Los_Angeles',now:'Working on this drive',open:null};
 const PLACE={name:'the Bay Area',lat:37.77,lon:-122.42};
 // The black card that previews a page when you hover over its name on the drive. Set to false for the color change alone.
 const HOVER_CARDS=true;
-// The film roll that plays on the screen when the drive is left alone. Names of .jpg files in media/, landscape works best.
-const FILM=['coffee','grad','jerry','stole'];
+// The wall of pictures that drifts across the screen when the drive is left alone. Names of .jpg files in media/, any shape, 20 fills it without repeats.
+const WALL=['jerry','type','coffee','thread','friend','sky','glass','team','stole','icon','grad','airspace','folder','glowguard','dial','playback','team2','insights','profile','needs'];
 const PROJECTS=[
  // Jerry has approved naming the clinic and showing its screens here.
  {id:'clchc',short:'CLCHC',name:'Celebrating Life Community Health Center',title:'Streamlining healthcare quota management',meta:'Quota tracker, launched in four clinics, 2026',src:'quota',video:1,more:[{src:'needs',alt:'Map of what the clinics needed',ar:1.32}],
@@ -57,7 +57,7 @@ const STICKERS=[
  {id:'pomegranate',img:'st-pomegranate',feel:'paper',worn:.35,side:'f',x:1.42,y:-2.36,w:.86,h:.91,r:.1,peel:[1,1],say:'If I were a fruit, I\'d be *a pomegranate*.',under:'One fruit, hundreds of seeds. I\'m *everything that has touched my life*.'},
  // the cloud shows the time and weather for PLACE instead of a line of text
  {id:'cloud',img:'st-cloud',side:'f',x:1.51,y:-1.4,w:1.06,h:.727,r:-.06,peel:[1,-1],say:'Bay Area time and weather',under:'The fog here has a name. *It\'s Karl*.'},
- {id:'owner',side:'b',x:-.05,y:1.72,w:3.1,h:1.45,r:.06,peel:[1,1],photo:'jerry',say:'This drive belongs to *Jerry Nguyen*.',under:'If found, *please plug it in*.'},
+ {id:'owner',side:'b',x:-.05,y:1.72,w:3.1,h:1.45,r:.06,peel:[1,1],photo:'jerry',say:'This drive belongs to *Jerry Nguyen*.',under:'I always forget to charge my devices, *and then they die*.'},
  {id:'ciao',img:'st-ciao',side:'b',x:-.62,y:-.2,w:2.3,h:1.64,r:-.1,peel:[1,-1],say:'Ciao means hello *and* goodbye. Handy on a drive.',under:'I\'m always hunting for *good food*. Say ciao and bring a recommendation.',photo2:'coffee'},
  {id:'lab',side:'b',x:1.36,y:-.5,w:1.05,h:1.2,r:.14,peel:[1,1],say:'I lose sleep to *silly little side quests*.',under:'This whole drive is *one of them*.'},
  {id:'camera',feel:'gloss',side:'b',x:.72,y:-1.86,w:1.3,h:1.04,r:.09,peel:[-1,1],say:'Outside of design, I\'m *taking film photos*.',under:'No undo, no delete. *Good practice* for a designer.'},

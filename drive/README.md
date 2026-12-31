@@ -15,7 +15,7 @@ Opening `index.html` by double-clicking will not work, because browsers block 3D
 
 | File | What to change there |
 | --- | --- |
-| `content.js` | Nearly everything you would want to edit: projects, sections, screen colors, status corner, film roll, sticker facts |
+| `content.js` | Nearly everything you would want to edit: projects, sections, screen colors, status corner, idle pictures, sticker facts |
 | `index.html` | The home page text on the left (headline, About, Stack), page title and link preview text |
 | `style.css` | Fonts, sizes, spacing and layout of the white page, hover cards and tick-mark menu |
 | `drive.js` | The 3D drive and every interaction |
@@ -31,7 +31,7 @@ Opening `index.html` by double-clicking will not work, because browsers block 3D
 - **Headline pictures:** in `index.html`, each `<span class="ph" data-p="jerry,coffee,grad">` is a part of the sentence that throws out pictures. `data-p` lists the three `.jpg` names from `media/`.
 - **Cloud sticker:** shows the time and live weather for `PLACE` in `content.js`.
 - **Logo:** `media/face.svg` is the face on the screen and on the sticker. Clicking either one on an open page goes home. `favicon.svg` is a copy for the browser tab.
-- **Film roll:** put landscape `.jpg` files in `media/` and list their names, without `.jpg`, in `FILM`.
+- **Idle pictures:** the wall that drifts across the screen when nobody touches the drive. Put `.jpg` files in `media/` and list their names, without `.jpg`, in `WALL`.
 - **Add a project:** copy an entry in `PROJECTS`. `src` is the name of its picture in `media/`. Add `video:1` if there is also an `.mp4` with the same name. The drive's screen fits six items per section.
 - **Fill in a placeholder:** entries with `todo:'...'` show a dashed box. Replace `todo` with `text:['...']`, and add `url:'...'` and `cta:'...'` for a link button.
 - **Sticker facts:** in `STICKERS`, `say` shows on hover and `under` shows after peeling. Words between asterisks are bold.
@@ -44,7 +44,8 @@ Search for these names:
 - `napV+=`: how gently it falls asleep and wakes. Smaller numbers on that line are slower
 - `tint(`: how the color spreads
 - `function screen(`: everything written on the drive's screen, including text sizes
-- `function film(`: the film roll
+- `wallFS`: the tilt, speed and glass blur of the idle wall
+- `function bow(`: how hard the galleries curve next to the drive. The blur there is `.melt` in `style.css`
 - `napping=true`: how long before the drive goes to sleep (22 seconds on the home page, 60 on an open page)
 - `REST`: the angle the drive rests at
 - `function target(`: the size and position of the drive
