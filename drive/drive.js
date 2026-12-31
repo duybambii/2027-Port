@@ -74,12 +74,12 @@ panel.addEventListener('wheel',()=>{cancelAnimationFrame(jump.r);muteScroll=0},{
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));let trip=0;
 async function route(){ // one place decides what is on screen, from the address
   const[a,b]=location.hash.slice(1).split('/'),d=FOLDERS.findIndex(f=>f.id===a),k=++trip;hide();setMenu(false);
-  if(d<0){if(!paged)return;if(flipped)turn(false);spinBy(-1);B.classList.add('leaving');await wait(160);if(k!==trip)return;B.classList.remove('paged');paged=false;dirty=true;await wait(420);if(k!==trip)return;page.hidden=index.hidden=true;panel.scrollTop=0;B.classList.remove('leaving');return}
+  if(d<0){if(!paged)return;if(flipped)turn(false);dialTurn-=Math.PI*1.5;B.classList.add('leaving');await wait(160);if(k!==trip)return;B.classList.remove('paged');paged=false;dirty=true;await wait(420);if(k!==trip)return;page.hidden=index.hidden=true;panel.scrollTop=0;B.classList.remove('leaving');return}
   const i=Math.max(0,FOLDERS[d].files.findIndex(x=>slug(x)===b));
   if(paged&&d===dir){jump(i);return}
   if(off)replug();setOpen(0);
   touched=true;if(flipped)turn(false);
-  if(!paged){dir=d;file=i;paged=true;dirty=true;spinBy(1);B.classList.add('leaving');await wait(240);if(k!==trip)return;
+  if(!paged){dir=d;file=i;paged=true;dirty=true;dialTurn+=Math.PI*1.5;B.classList.add('leaving');await wait(240);if(k!==trip)return;
     page.style.setProperty('--d',still?'0s':'.22s');page.hidden=index.hidden=false;draw();B.classList.add('fresh');panel.scrollTop=0;B.classList.add('paged');B.classList.remove('leaving');await wait(1500);B.classList.remove('fresh')}
   else{nav();B.classList.add('swap');dir=d;file=i;dirty=true;dialTurn+=Math.PI;await wait(190);if(k!==trip)return;page.style.setProperty('--d','0s');draw();panel.scrollTop=0;B.classList.remove('swap');await wait(450)}
   if(k===trip){if(i)jump(i);doc.focus({preventScroll:true})}
@@ -88,7 +88,6 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 addEventListener('hashchange',()=>ready&&route());
 doc.addEventListener('click',e=>{if(e.target.closest('.back')){nav();go('drive')}});
 index.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;nav();if(menu)setMenu(false);if(a.getAttribute('href')===location.hash){e.preventDefault();jump(+a.dataset.i||0)}});
-function spinBy(n){if(still)return;tau=260;rpm=Math.max(rpm,.75);yawTo+=n*Math.PI*2;dialTurn+=n*Math.PI*1.5}
 function setMenu(v){menu=v;menuI=dir;over=null;dirty=true} // the section list, opened over the page you are on
 function step(n){touched=true;dirty=true;dialTurn+=n*Math.PI/8;nav();if(menu){menuI=mod(menuI+n,FOLDERS.length);return}if(!paged){hide();dir=mod(dir+n,FOLDERS.length);file=0;return}
   const L=FOLDERS[dir].files.length,k=file+n;if(k>=0&&k<L)jump(k);else go(FOLDERS[mod(dir+n,FOLDERS.length)].id)}
@@ -134,12 +133,12 @@ function peek(f){
 function shuffle(k){const F=[...card.querySelectorAll('figure')],n=F.length;F.forEach((e,i)=>{const p=mod(i-k,n);e.dataset.p=p===0?'0':p===1?'1':p===n-1?'-1':'x'})}
 function show(id){
   if(active===id)return;const s=spot(id);clearTimeout(later);if(s.row!=null){if(paged||!HOVER_CARDS)return hide();if(nap>.3){later=setTimeout(()=>over===s.row&&show(id),250);return}}if(active&&active!==id)peelTo[active]=0;active=id;clearInterval(cyc);
-  card.innerHTML=s.row!=null?peek(FOLDERS[s.row]):id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>Peel it</small></p></div>`;
+  B.classList.toggle('peeking',s.row!=null);card.innerHTML=s.row!=null?peek(FOLDERS[s.row]):id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>Peel it</small></p></div>`;
 
   if(card.querySelector('figure')){let k=0;shuffle(0);if(!still)cyc=setInterval(()=>shuffle(++k),1500)}
   card.hidden=false;card.classList.remove('in');seat=null;void card.offsetWidth;place();card.classList.add('in');dirty=true}
 const under=s=>peelTo[s.id]?`<div class="fact found"><div class="tile"><img class="${s.photo2?'':'st'}" src="${s.photo2?`media/${s.photo2}.jpg`:art[s.id]}" alt=""></div><p>${two(s.under)}</p></div>`:'';
-function hide(){if(active&&peelTo[active]&&!(down&&down.k==='peel'))peelTo[active]=0;active=null;clearInterval(cyc);clearTimeout(later);card.hidden=true;dirty=true}
+function hide(){if(active&&peelTo[active]&&!(down&&down.k==='peel'))peelTo[active]=0;active=null;clearInterval(cyc);clearTimeout(later);card.hidden=true;B.classList.remove('peeking');dirty=true}
 let seat=null,place=()=>{};const pts={};
 let lastType='mouse',wasOpen=false;
 spots.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||down||dialDrag||!ready||off||openTo)return;const s=spot(b.dataset.s);touched=true;dirty=true;over=s.row??null;if(s.row!=null&&!paged){dir=s.row;show(s.id)}else if(s.card)show(s.id);else hide()});
@@ -188,6 +187,15 @@ floor.addEventListener('pointerdown',e=>{hide();grab(e);if(down)down.back=flippe
 spots.addEventListener('pointerdown',()=>{if(down)down.back=flipped});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse={x:e.clientX/innerWidth*2-1,y:e.clientY/innerHeight*2-1};if(down)pull(e);else if(active&&peelTo[active]&&pts[active]){const p=pts[active],x=(p[0][0]+p[2][0])/2,y=(p[0][1]+p[2][1])/2;if(Math.hypot(e.clientX-x,e.clientY-y)>Math.max(130,Math.abs(p[1][0]-p[0][0])*1.3))hide()}});
 
+// headline: parts of the sentence throw their pictures onto the page
+const say=$('#home h1'),pop=$('#pop');let said=null;
+function toss(ph){if(ph===said)return;said?.classList.remove('on');said=ph;$('#home').classList.toggle('tossed',!!ph);if(!ph){pop.classList.remove('in');return}
+  ph.classList.add('on');const H=$('#home').getBoundingClientRect(),r=(ph.querySelector('img')||ph).getBoundingClientRect(),w=pop.offsetWidth,x=clamp(r.left+r.width/2-H.left-w/2,8,Math.max(8,H.width-w-32));
+  pop.style.left=x+'px';pop.style.top=say.getBoundingClientRect().bottom-H.top+(innerWidth<=860?8:20)+'px';
+  pop.innerHTML=ph.dataset.p.split(',').map((n,i)=>`<img src="media/${n}.jpg" alt="" style="--i:${i};--x:${Math.round(r.left+r.width/2-H.left-x-w*(i+.5)/3)}px">`).join('');pop.classList.remove('in');void pop.offsetWidth;pop.classList.add('in')}
+say.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')toss(e.target.closest('.ph'))});say.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')toss(null)});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const p=e.target.closest?.('.ph');toss(p===said?null:p)});
+say.addEventListener('pointermove',e=>{if(said&&!still){pop.style.setProperty('--mx',(e.clientX/innerWidth*4-1).toFixed(3));pop.style.setProperty('--my',(e.clientY/innerHeight*4-1).toFixed(3))}});
 let t0=performance.now(),snapped,spun;
 function boot(){if(off)replug();setOpen(0);mountAt=-1e9;ready=false;hide();B.classList.add('booting');yaw=yawTo=pitch=0;flipped=false;snapped=spun=false;t0=performance.now()}
 function finish(){if(ready)return;ready=true;B.classList.remove('booting');lastMove=performance.now();dir=file=0;dirty=true;if(FOLDERS.some(f=>f.id===location.hash.slice(1).split('/')[0]))route()}
@@ -239,38 +247,46 @@ used(g,X,Y,70)});
 face('b',(g,X,Y)=>{g.font='500 46px Barlow, sans-serif';g.fillText('S/N JDN-2027-001',X(-1.85),Y(-2.55));g.textAlign='right';g.fillText('Personal storage',X(1.85),Y(-2.55));used(g,X,Y,120)});
 
 const holoVS='varying vec2 u;varying vec3 p;varying vec3 tx;varying vec3 ty;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;tx=normalize(mat3(modelMatrix)*vec3(1,0,0));ty=normalize(mat3(modelMatrix)*vec3(0,1,0));gl_Position=projectionMatrix*viewMatrix*w;}';
-/* The screen's colour. A new section's colour fades in from where you pressed, with a wide soft edge. It waits a moment first, so sweeping down the list does not flash. */
+/* The screen's colour. Home is plain white. Opening a section spreads its colour out from the word you pressed, with a soft edge, and the lettering turns white as the colour reaches it. */
 const WAVES=5,paperFS=`varying vec2 u;uniform float on;uniform vec3 base,wc[5];uniform vec3 wo[5];void main(){vec2 p=(u-.5)*vec2(3.66,3.28),v=abs(p)-vec2(1.83,1.64)+.27;float e=length(max(v,0.))+min(max(v.x,v.y),0.)-.27;
-vec3 c=base*base;for(int i=0;i<5;i++){float k=smoothstep(-2.6,2.6,wo[i].z-length(p-wo[i].xy));c=mix(c,wc[i]*wc[i],k);} // squared, so the halfway colours stay clean instead of going grey
+vec3 c=base*base;for(int i=0;i<5;i++){float k=smoothstep(-1.2,1.2,wo[i].z-length(p-wo[i].xy));c=mix(c,wc[i]*wc[i],k);} // squared, so the halfway colours stay clean instead of going grey
 c=sqrt(c)+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
 gl_FragColor=vec4(c*(1.-.06*smoothstep(-.16,0.,e))*on+vec3(.010,.009,.010),smoothstep(.006,-.006,e));}`;
 // glass display, drawn live
 const scr=canvas(CW,CH,()=>{}),sg=scr.getContext('2d'),st=tex(scr,1);
 let bz;const bezel=canvas(1024,918,(g,w,h)=>{g.fillStyle='#050506';g.beginPath();g.roundRect(0,0,w,h,88);g.fill()});
 bz=flat(SW+.12,SH+.12,new T.MeshPhysicalMaterial({map:tex(bezel),transparent:true,roughness:.08,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.45}),SX,SY,F+.004);
-const rgb=h=>new T.Vector3(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)),hues=FOLDERS.map(f=>rgb(f.screen));
-const paperU={on:{value:0},base:{value:hues[0].clone()},wc:{value:Array.from({length:WAVES},()=>new T.Vector3())},wo:{value:Array.from({length:WAVES},()=>new T.Vector3())}},paperM=flat(SW-.04,SH-.04,new T.ShaderMaterial({uniforms:paperU,vertexShader:holoVS,fragmentShader:paperFS,transparent:true,toneMapped:false}),SX,SY,F+.008);
-const picked=()=>paged&&!menu?FOLDERS[dir].files[file]:FOLDERS[menu?menuI:dir],waves=[],FADE=1150;let hue=0,wanted=0,wantAt=0;
+const rgb=h=>new T.Vector3(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)),HOME=FOLDERS.length,hues=[...FOLDERS.map(f=>rgb(f.screen)),rgb('#f7f6f2')];
+const paperU={on:{value:0},base:{value:hues[HOME].clone()},wc:{value:Array.from({length:WAVES},()=>new T.Vector3())},wo:{value:Array.from({length:WAVES},()=>new T.Vector3())}},paperM=flat(SW-.04,SH-.04,new T.ShaderMaterial({uniforms:paperU,vertexShader:holoVS,fragmentShader:paperFS,transparent:true,toneMapped:false}),SX,SY,F+.008);
+const picked=()=>paged&&!menu?FOLDERS[dir].files[file]:FOLDERS[menu?menuI:dir],waves=[],FADE=1050;let hue=HOME,wordX=170;
+const onScreen=(cx,cy)=>({x:(cx/CW-.5)*SW,y:(.5-cy/CH)*SH});
 function tint(now,dt,ease){
-  const want=menu?menuI:dir,end=waves.length?waves[waves.length-1].i:hue;
-  if(want!==wanted){wanted=want;wantAt=now}
-  if(want!==end&&waves.length<WAVES&&(still||now-wantAt>90)){let o=ready&&now-poke<900?local(from,0):null;if(!o)o={x:SX-1.5,y:SY+SH/2-(rowY(want)+62)/CH*SH};const x=clamp(o.x-SX,-3,3),y=clamp(o.y-SY,-3.5,3);
-    waves.push({i:want,x,y,t:now,R:Math.hypot(Math.abs(x)+1.9,Math.abs(y)+1.7)})}
+  const want=paged&&!menu?dir:HOME,end=waves.length?waves[waves.length-1].i:hue;
+  if(want!==end&&waves.length<WAVES){let o;
+    if(want===HOME)o=onScreen(faceX+60,92);else if(end===HOME)o=onScreen(wordX,rowY(want)+62);
+    else if(now-poke<900&&(o=local(from,0)))o={x:o.x-SX,y:o.y-SY};else o=onScreen(170,92);
+    const x=clamp(o.x,-1.8,1.8),y=clamp(o.y,-1.6,1.6);waves.push({i:want,x,y,t:now,R:Math.hypot(Math.abs(x)+1.9,Math.abs(y)+1.7)})}
   while(waves.length&&(still||now-waves[0].t>FADE))hue=waves.shift().i;
-  paperU.base.value.copy(hues[hue]);for(let i=0;i<WAVES;i++){const w=waves[i],o=paperU.wo.value[i];if(!w){o.z=-99;continue}const t=clamp((now-w.t)/FADE,0,1);o.set(w.x,w.y,-2.6+(w.R+5.2)*(t*t*(3-2*t)));paperU.wc.value[i].copy(hues[w.i])}
+  paperU.base.value.copy(hues[hue]);inkU.bw.value=+(hue!==HOME);
+  for(let i=0;i<WAVES;i++){const w=waves[i],o=paperU.wo.value[i];if(!w){o.z=-99;continue}const t=clamp((now-w.t)/FADE,0,1);o.set(w.x,w.y,-1.1+(w.R+2.3)*(t*t*(3-2*t)*.55+t*(2-t)*.45));paperU.wc.value[i].copy(hues[w.i]);inkU.ww.value[i]=+(w.i!==HOME)}
   if(!(down&&down.k==='hand'))hand-=hand*ease(110);
-  // ink: dark on a lit screen, white on a dark one, untouched for the film
-  const h=hues[want],l=(h.x*.3+h.y*.59+h.z*.11)*awake*(off?.1:1);inkU.film.value=nap>.5?1:0;inkU.ink.value.setScalar(l>.4?.075:1)}
-const inkU={m:{value:st},film:{value:0},ink:{value:new T.Vector3(1,1,1)}};
+  inkU.film.value=nap>.5?1:0;inkU.dark.value=awake*(off?.1:1)>.45?0:1}
+// Lettering is drawn dark, then turned white wherever the screen behind it is coloured or asleep. `keep` is the logo, which is never recoloured.
+st.premultiplyAlpha=true;const inkU={m:{value:st},film:{value:0},dark:{value:1},bw:{value:0},ww:{value:[0,0,0,0,0]},wo:paperU.wo,keep:{value:new T.Vector4()}};
 // Film roll: what the glass shows when nobody is around.
 const reel=FILM.map(n=>{const i=new Image;i.src=`media/${n}.jpg`;return i});
 function film(g,now){const A=800,H2=534,gap=34,step=A+gap,u=(now-napAt)/3800,b=Math.floor(u),f=still?0:io3(clamp((u-b)*3800/750-0,0,1)),s=(b+f-1)*step;g.save();g.translate(CW/2,CH/2);g.rotate(-.035);g.fillStyle='#14110e';g.fillRect(-700,-378,1400,756);
   for(let j=b-2;j<=b+2;j++){const x=j*step-s,im=reel[mod(j,reel.length)];g.save();g.beginPath();g.roundRect(x-A/2,-H2/2,A,H2,14);g.clip();g.fillStyle='#000';g.fillRect(x-A/2,-H2/2,A,H2);if(im.naturalWidth){const k=Math.max(A/im.naturalWidth,H2/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.drawImage(im,x-w/2,-h/2,w,h);}g.restore();
     g.fillStyle='#d8903c';g.font='500 26px Barlow, sans-serif';const m=mod(j,36)+1;g.fillText('JDN 400',x-A/2+10,-360);g.fillText(m+'',x+40,-360);g.fillText(m+'A',x+A/2-60,360)}
   g.fillStyle='#e8e3d8';const c=step/9;for(let x=-700-mod(s,c);x<760;x+=c)for(const y of[-338,288]){g.beginPath();g.roundRect(x,y,42,50,10);g.fill()}g.restore()}
-const panelM=flat(SW,SH,new T.ShaderMaterial({uniforms:inkU,transparent:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;uniform float film;uniform vec3 ink;void main(){vec4 c=texture2D(m,u);gl_FragColor=vec4(mix(ink,c.rgb,film),c.a);}'}),SX,SY,F+.012);
-const foil=()=>'#fff';
+const panelM=flat(SW,SH,new T.ShaderMaterial({uniforms:inkU,transparent:true,premultipliedAlpha:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;uniform float film,dark,bw,ww[5];uniform vec3 wo[5];uniform vec4 keep;void main(){vec4 c=texture2D(m,u);vec2 p=(u-.5)*vec2(3.7,3.317);float w=bw;for(int i=0;i<5;i++)w=mix(w,ww[i],smoothstep(-.05,.5,wo[i].z-length(p-wo[i].xy)));w=max(w,dark);if(film>.5||(u.x>keep.x&&u.x<keep.z&&u.y>keep.y&&u.y<keep.w))w=0.;gl_FragColor=vec4(mix(c.rgb,vec3(c.a),w),c.a);}'}),SX,SY,F+.012);
 parts.screen=[bz,paperM,panelM];
+// the face, with a thin white edge so it reads on any colour
+const mug=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='media/face.svg'}),FR=1199/1316;
+const edged=(w,b)=>canvas(w+2*b,Math.round(w*FR)+2*b,g=>{if(!mug)return;const h=w*FR,q=canvas(w+2*b,Math.round(h)+2*b,k=>{k.drawImage(mug,b,b,w,h);k.globalCompositeOperation='source-in';k.fillStyle='#fdfdfb';k.fillRect(0,0,w+2*b,h+2*b)});for(let a=0;a<40;a++)g.drawImage(q,Math.cos(a*.157)*b*.9,Math.sin(a*.157)*b*.9);g.drawImage(mug,b,b,w,h)});
+const logo=edged(520,16);let faceX=72;
+function drawLogo(g,x,y,w){const h=w*logo.height/logo.width;g.drawImage(logo,x,y,w,h);inkU.keep.value.set(x/CW,1-(y+h)/CH,(x+w)/CW,1-y/CH)}
+const GREY=[138,138,144],tones=FOLDERS.map(f=>[1,3,5].map(i=>parseInt(f.screen.slice(i,i+2),16))),INK='#151515';let wasOpened=false,openedAt=-1e9,rowMove=false,rowT=0;
 const rowA=[0,0,0,0,0,0];let listKey='',listAt=0,factOf=null,factAt=0,napAt=0;
 const pacific=()=>new Date().toLocaleTimeString('en-US',{timeZone:STATUS.zone,hour:'numeric',minute:'2-digit'});
 function screen(now,t,lit){
@@ -278,16 +294,21 @@ function screen(now,t,lit){
  // going to sleep the menu fades out, then the film fades in; waking is the same in reverse
  if(nap>.5){g.globalAlpha=seg(nap,.55,.95);film(g,now);g.globalAlpha=1;st.needsUpdate=true;return}
  if(nap>0){lit*=1-seg(nap,.05,.45);g.globalAlpha=lit}
- const mt=now-mountAt;if(mt<1500){const p=clamp(mt/1200,0,1);g.fillStyle='#fff';g.font='400 52px Barlow, sans-serif';g.fillText(p<1?'Remounting…':'Welcome back',60,360);for(let i=0;i<36;i++){g.fillStyle=i<p*36?foil(g):'#ffffff24';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.globalAlpha=1;st.needsUpdate=true;return}
- g.textBaseline='middle';g.fillStyle='#fff';
- if(!ready&&t<7){const p=seg(t,2.4,6.4);g.font='600 130px Barlow, sans-serif';g.fillText('JDN.',56,190);g.font='400 46px Barlow, sans-serif';g.fillText(p<1?'Mounting personal drive…':'Ready',60,360);g.fillStyle='#ffffffb4';g.font='400 38px Barlow, sans-serif';g.textAlign='right';g.fillText(lastSeen,CW-64,86);g.textAlign='left';g.fillStyle='#fff';
-  for(let i=0;i<108;i++){g.fillStyle=i<p*108?foil(g):'#ffffff24';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.fillStyle='#fff';g.font='400 46px Barlow, sans-serif';g.fillText(Math.round(p*100)+'%',60,842)}
- else{const f=FOLDERS[dir],inn=paged&&!menu,rows=inn?f.files:FOLDERS,cur=inn?file:menu?menuI:dir,key=inn+'/'+(inn?dir:'');if(key!==listKey){listKey=key;listAt=now;rowA.fill(0)}
-  const come=i=>still?1:1-(1-clamp((now-listAt-i*38)/320,0,1))**3;g.save();g.translate(hand*70,0);g.font='500 52px Barlow, sans-serif';g.fillText(inn?'‹ '+f.name:menu?'‹ JDN.':'JDN.',72,92);
-  if(!rows.length){g.globalAlpha=lit*.6;g.font='400 54px Barlow, sans-serif';g.fillText('No entries yet',72,rowY(0)+62);g.globalAlpha=lit}
-  rows.forEach((x,i)=>{const y=rowY(i),on=i===cur,q=come(i);rowA[i]=still?+on:rowA[i]+((on?1:0)-rowA[i])*.3;g.globalAlpha=lit*q*(on?1:over===i?.82:.56);g.font=(on?600:400)+' 58px Barlow, sans-serif';g.fillText(inn?nick(x):x.name,72+rowA[i]*18-(1-q)*46,y+62)});g.restore();g.globalAlpha=lit;
+ const mt=now-mountAt;if(mt<1500){const p=clamp(mt/1200,0,1);g.fillStyle=INK;g.font='400 52px Barlow, sans-serif';g.fillText(p<1?'Remounting…':'Welcome back',60,360);for(let i=0;i<36;i++){g.fillStyle=i<p*36?INK:'#15151524';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.globalAlpha=1;st.needsUpdate=true;return}
+ g.textBaseline='middle';g.fillStyle=INK;
+ if(!ready&&t<7){const p=seg(t,2.4,6.4);drawLogo(g,52,84,210);g.font='400 46px Barlow, sans-serif';g.fillText(p<1?'Mounting personal drive…':'Ready',60,360);g.fillStyle='#151515b4';g.font='400 38px Barlow, sans-serif';g.textAlign='right';g.fillText(lastSeen,CW-64,86);g.textAlign='left';g.fillStyle=INK;
+  for(let i=0;i<108;i++){g.fillStyle=i<p*108?INK:'#15151524';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.fillStyle=INK;g.font='400 46px Barlow, sans-serif';g.fillText(Math.round(p*100)+'%',60,842)}
+ else{const f=FOLDERS[dir],opened=paged&&!menu;if(opened!==wasOpened){wasOpened=opened;openedAt=now}
+  // when a section opens, its name stays put for a moment while the colour grows out of it
+  const go=opened&&!still?clamp((now-openedAt)/520,0,1):1,going=opened&&go<1,inn=opened&&!going,rows=inn?f.files:FOLDERS,cur=inn?file:menu?menuI:dir,key=inn+'/'+(inn?dir:'');if(key!==listKey){listKey=key;listAt=now;if(inn||!going)rowA.fill(0)}
+  const dtr=Math.min(60,now-rowT),come=i=>still?1:1-(1-clamp((now-listAt-i*38)/320,0,1))**3;rowT=now;rowMove=going;g.save();g.translate(hand*70,0);g.fillStyle=INK;
+  const fx=paged?118:72;faceX=still?fx:faceX+(fx-faceX)*(1-Math.exp(-dtr/90));if(Math.abs(fx-faceX)>.4)rowMove=true;
+  g.font='500 52px Barlow, sans-serif';if(paged){g.globalAlpha=lit*clamp((faceX-72)/46,0,1);g.fillText('‹',72,92)}g.globalAlpha=lit;drawLogo(g,faceX,30,128);if(inn){g.globalAlpha=lit*come(0);g.fillText(f.name,faceX+148,94);g.globalAlpha=lit}
+  if(!rows.length){g.globalAlpha=lit*.75;g.font='400 54px Barlow, sans-serif';g.fillText('No entries yet',72,rowY(0)+62);g.globalAlpha=lit}
+  rows.forEach((x,i)=>{const y=rowY(i),on=i===cur,q=come(i);const e=(on?1:0)-rowA[i];rowA[i]=still?+on:rowA[i]+e*(1-Math.exp(-dtr/110));if(Math.abs(e)>.02)rowMove=true;const m=rowA[i];
+   g.fillStyle=inn?INK:`rgb(${GREY.map((c,j)=>Math.round(c+(tones[i][j]-c)*m))})`;g.globalAlpha=lit*q*(inn?.74+.26*m:going&&!on?1-go:1);g.font=(on?600:400)+' 58px Barlow, sans-serif';const word=inn?nick(x):x.name,wx=72+m*18-(1-q)*46;g.fillText(word,wx,y+62);if(on&&!inn)wordX=wx+g.measureText(word).width/2});g.restore();g.globalAlpha=lit;g.fillStyle=INK;
   // one line about the page, and its first number, sit at the bottom right above the status corner
-  const x=picked(),fact=x?.stats?.[0];if(x!==factOf){factOf=x;factAt=now}const q=still?1:clamp((now-factAt)/620,0,1),roll=1-(1-q)**3;if(x){const L=[];let l='';g.font='400 38px Barlow, sans-serif';for(const k of(fact?fact[1]:x.todo||x.note||(x.title===x.name?'':x.title||'')).split(' ')){if(l&&g.measureText(l+' '+k).width>400){L.push(l);l=k}else l=l?l+' '+k:k}L.push(l);
+  const x=going?null:picked(),fact=x?.stats?.[0];if(x!==factOf){factOf=x;factAt=now}const q=still?1:clamp((now-factAt)/620,0,1),roll=1-(1-q)**3;if(x){const L=[];let l='';g.font='400 38px Barlow, sans-serif';for(const k of(fact?fact[1]:x.todo||x.note||(x.title===x.name?'':x.title||'')).split(' ')){if(l&&g.measureText(l+' '+k).width>400){L.push(l);l=k}else l=l?l+' '+k:k}L.push(l);
    const y=758-(Math.min(L.length,4)-1)*46;g.globalAlpha=lit*q*.8;L.slice(0,4).forEach((k,i)=>g.fillText(k,562,y+i*46));g.globalAlpha=lit;if(fact){g.font='500 104px Barlow, sans-serif';g.fillText(fact[0].replace(/\d+/,m=>Math.round(m*roll)),558,y-82)}}
   g.beginPath();g.arc(571,836,7,0,7);g.fill();g.font='500 30px Barlow, sans-serif';const tm=pacific(),sub=STATUS.open||STATUS.now;g.fillText(tm,590,837);if(sub){const w=g.measureText(tm).width;g.globalAlpha=lit*.6;g.font='400 30px Barlow, sans-serif';g.fillText(sub,590+w+14,837,CW-64-590-w-14)}}
  g.globalAlpha=1;st.needsUpdate=true}
@@ -344,6 +365,7 @@ function age(g,w,h){g.save();g.globalCompositeOperation='source-atop';g.fillStyl
 function wearMask(g,w,h){g.save();g.globalCompositeOperation='source-atop';for(let i=0;i<90;i++){g.strokeStyle=`rgba(0,0,0,${.3+rnd()*.6})`;g.lineWidth=.8+rnd()*2.4;const x=rnd()*w,y=rnd()*h,a=rnd()*6.3,l=rnd()*rnd()*w*.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}for(let i=0;i<420;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.9})`;g.beginPath();g.arc(rnd()*w,rnd()*h,rnd()*rnd()*w*.007,0,7);g.fill()}g.restore()}
 const P=d=>new Path2D(d);
 const die=(g,paths,w)=>{g.save();g.lineJoin='round';g.lineCap='round';g.strokeStyle=g.fillStyle='#fdfdfb';g.lineWidth=w;g.shadowColor='#0007';g.shadowBlur=9;g.shadowOffsetY=3;paths.forEach(p=>g.stroke(p));g.shadowColor='#0000';paths.forEach(p=>{g.stroke(p);g.fill(p)});g.restore()};
+if(mug)sticker('me',760,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=9;g.shadowOffsetY=3;const a=edged(1000,46);g.drawImage(a,2,2,96,96*a.height/a.width);g.restore()});
 for(const s of STICKERS)if(pics[s.id])sticker(s.id,s.w>1.5?1000:760,g=>g.drawImage(pics[s.id],0,0,100,100*s.h/s.w));
 // owner: iridescent cut-vinyl initials (100 x 46.7)
 const J=P('M16 6H29V29L21.500 40H5V26H16Z'),D=P('M33 6H53L63 16V30L53 40H33ZM45.500 17V29H48.500L50.500 26.500V19.500L48.500 17Z'),N=P('M67 6H79L85.500 20V6H96V40H84L77.500 26V40H67Z');
@@ -453,7 +475,7 @@ function frame(now){
   dialA+=(-dialTurn-dialA)*ease(130);dial.rotation.z=dialA;
   for(const[id,g]of[['prev',kPrev],['next',kNext]])g.position.z=F-.045*Math.max(0,1-(now-(press[id]??-1e9))/180);const dz=.05*Math.max(0,1-(now-(press.dial??-1e9))/200);dial.position.z=F-dz;dtop.position.z=F+.252-dz;
   if(ready&&!touched&&!still&&!napping&&!off&&!openTo&&now-lastDraw>60){const i=Math.floor(now/6500)%FOLDERS.length;if(i!==dir)dir=i}
-  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.01&&nap<.97?0:nap>.5?30:now-listAt<560||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
+  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.01&&nap<.97?0:nap>.5?30:now-listAt<560||rowMove||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
   if(wasPaged!==paged+'/'+dir+menu){wasPaged=paged+'/'+dir+menu;relabel()}
   if(!ready)say(t<2?'Connecting':t<3.3?'Mounting personal drive…':t<6.8?'Scanning':'Ready');if(t>=6.9&&!ready){finish()}
   d.updateWorldMatrix(true,true);const fz=v.setFromMatrixColumn(d.matrixWorld,2).normalize().z;

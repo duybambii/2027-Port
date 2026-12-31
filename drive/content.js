@@ -25,23 +25,23 @@ const PROJECTS=[
   text:['A product incubator project that took first place and secured $15k in investment.'],url:SITE+'/work',cta:'See it on jerrydn.com'}
 ];
 // Every folder is a list of files. Projects, experiments, about and contact all open the same way.
-// screen: the colour of the drive's screen for that section.
+// screen: the section's colour. Its name takes it on hover, and it fills the drive's screen when the section opens. White text sits on it, so keep it fairly deep.
 const FOLDERS=[
- {id:'work',screen:'#f7f6f2',name:'Work',note:'Product design case studies, from healthcare to VR.',files:PROJECTS},
- {id:'experiments',screen:'#a9c4ff',name:'Experiments',note:'Interactive prototypes and creative coding.',files:[
+ {id:'work',screen:'#12824a',name:'Work',note:'Product design case studies, from healthcare to VR.',files:PROJECTS},
+ {id:'experiments',screen:'#2b5fe3',name:'Experiments',note:'Interactive prototypes and creative coding.',files:[
   {name:'Airspace in VR',title:'Airspace in VR',src:'airspace',text:['Flight trails you can stand inside, built with Unity and the Meta XR SDK.']},
   {name:'Photo folder',title:'Photo folder',src:'folder',video:1,text:['A folder that opens on hover and fans out its photos.']},
   {name:'Glass widgets',title:'Glass widgets',src:'glass',text:['Translucent system widgets over a ribbed-glass wallpaper.']}]},
- {id:'motion',screen:'#ff8a57',name:'Motion',note:'Visual and motion experiments.',files:[
+ {id:'motion',screen:'#d4481f',name:'Motion',note:'Visual and motion experiments.',files:[
   {name:'Art, in letters',title:'Art, in letters',src:'type',video:1,text:['Three letters, three colour fields, one word.']},
   {name:'Icon in progress',title:'Icon in progress',src:'icon',video:1,text:['An app icon drawing itself, guides and all.']}]},
- {id:'journal',screen:'#ffd96a',name:'Journal',note:'Writing and personal observations. No entries yet.',files:[]},
- {id:'about',screen:'#ffabcd',name:'About',note:'Who I am, where I studied and what I believe.',files:[
+ {id:'journal',screen:'#a8690a',name:'Journal',note:'Writing and personal observations. No entries yet.',files:[]},
+ {id:'about',screen:'#cf3a78',name:'About',note:'Who I am, where I studied and what I believe.',files:[
   {name:'Biography',title:'Endlessly curious',src:'jerry',text:["I'm a product designer with an endless curiosity for people, technology, and all the little things that make life interesting.","I've always loved exploring new ideas, learning how things work, and seeing just how far creativity can take us."]},
   {name:'Education',title:'HCI and Psychology, UC Irvine',src:'stole',text:['Psychology taught me about people and Informatics taught me about systems. Somewhere along the way, I realized design was the bridge between the two.']},
   {name:'Philosophy',title:'The best technology feels effortlessly human',text:['With a background in psychology, design, and engineering, I love making sense of complicated problems and turning them into thoughtful, intuitive experiences.',"I'm especially drawn to the messy, early stages of building something new, where curiosity, experimentation, and a little imagination can go a long way."]},
   {name:'Résumé',title:'Résumé',todo:'The résumé file has not been added yet.'}]},
- {id:'contact',screen:'#9adfb4',name:'Contact',note:'Plug in and say hello.',files:[
+ {id:'contact',screen:'#6d45d9',name:'Contact',note:'Plug in and say hello.',files:[
   {id:'hello',name:'Say hello',title:'Get in touch',text:['LinkedIn is the best place to reach me for now.'],url:'https://www.linkedin.com/in/duyjerry',cta:'Message me on LinkedIn'},
   {name:'Availability',title:'Availability',todo:'Availability has not been set yet.'},
   {name:'jerrydn.com',title:'jerrydn.com',text:['My main portfolio site, with the full case studies.'],url:SITE,cta:'Visit the site'}]}
@@ -50,7 +50,8 @@ const FOLDERS=[
 // say shows on hover. under is the surprise you find by peeling the sticker off. peel is the corner it lifts from.
 const STICKERS=[
  {id:'ny',img:'st-ny',side:'f',x:1.56,y:-1.42,w:.94,h:1.04,r:-.1,peel:[1,-1],say:'Two letters, *tied together*.',under:'I helped design a journal that ties your worries into *a knot*. It took *first place*.'},
- {id:'ball',img:'st-ball',side:'f',x:.4,y:-2.12,w:.86,h:.86,r:.16,peel:[-1,-1],say:'Always playing *two at once*.',under:'I studied *psychology and informatics*. Design turned out to be the bridge.'},
+ {id:'me',side:'f',x:.38,y:-2.1,w:1.12,h:1.03,r:-.07,peel:[1,-1],say:'Hi, *that\'s me*.',under:'Same face, *in real life*.',photo2:'jerry'},
+ {id:'ball',img:'st-ball',side:'f',x:-.5,y:-2.58,w:.56,h:.56,r:.16,peel:[-1,-1],say:'Always playing *two at once*.',under:'I studied *psychology and informatics*. Design turned out to be the bridge.'},
  {id:'bill',img:'st-bill',side:'f',x:1.4,y:-2.4,w:1.24,h:.54,r:.07,peel:[1,1],say:'Isn\'t it crazy *how much this controls us?*',under:'A student project of mine once secured *$15k*. Crazy indeed.'},
  {id:'owner',side:'b',x:-.05,y:1.72,w:3.1,h:1.45,r:.06,peel:[1,1],photo:'jerry',say:'This drive belongs to *Jerry Nguyen*.',under:'If found, *please plug it in*.'},
  {id:'ciao',img:'st-ciao',side:'b',x:-.62,y:-.2,w:2.3,h:1.64,r:-.1,peel:[1,-1],say:'Ciao means hello *and* goodbye. Handy on a drive.',under:'I\'m always hunting for *good food*. Say ciao and bring a recommendation.',photo2:'coffee'},
