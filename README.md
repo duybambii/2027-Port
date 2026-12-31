@@ -16,6 +16,12 @@ Before you publish, run `npm run build`. It catches mistakes the preview can mis
 Import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. The default settings work.
 After that, every push to `main` updates the live site, and every other branch gets its own preview link.
 
+## The 3D drive
+
+The `drive/` folder is a second, separate version of the portfolio: an interactive 3D hard drive in plain HTML, CSS
+and JavaScript. It has its own [README](drive/README.md). To put that one online, set the **Root Directory** to `drive`
+in Vercel.
+
 ## Where to change things
 
 | To change | Open |

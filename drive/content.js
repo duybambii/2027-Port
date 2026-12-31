@@ -1,0 +1,57 @@
+// Everything Jerry may want to edit lives here. Project facts come from jerrydn.com.
+const SITE='https://jerrydn.com';
+// The corner of the drive's screen. open: a short availability line, such as 'Open to summer roles'. It replaces the 'now' line once it is filled in.
+const STATUS={zone:'America/Los_Angeles',now:'Working on this drive',open:null};
+// The film roll that plays on the screen when the drive is left alone. Names of .jpg files in media/, landscape works best.
+const FILM=['coffee','grad','jerry','stole'];
+const PROJECTS=[
+ // The clinic is not named here on purpose, following the privacy rule in AGENTS.md. The picture is a drawing with made-up numbers.
+ {id:'clinic',short:'Clinic quotas',name:'Clinic quota tracker',title:'Streamlining healthcare quota management',meta:'Healthcare platform, launched in four clinics, 2026',src:'clinic',
+  stats:[['65%','faster to update a provider’s count'],['63%','faster to set daily quotas (projected)'],['10+','hours of staff time saved a week (projected)'],['4','clinics using it']],
+  text:['Provider capacity was tracked in several disconnected places, so staff checked each one while the patient waited on the phone.','I led design on one shared, live view. One rule guided every decision: the more damage a mistake can do, the more deliberate the action.']},
+ {id:'airspace',short:'Raytheon',name:'Raytheon airspace replay',title:'Rebuilding a better sky in a 3D VR environment',meta:'Raytheon, defense, deployed 2026',src:'airspace',more:[{src:'sky',video:1,alt:'Aircraft details shown inside the airspace',ar:1.78},{src:'playback',video:1,alt:'Playback and plane search panels in VR',ar:1.78},{src:'insights',alt:'Three research insights',ar:1.84},{src:'loop',alt:'The investigation loop: find, follow, replay, inspect',ar:1.84}],
+  stats:[['10+','investigators and analysts interviewed'],['2','platforms: desktop and Meta Quest 3'],['7','people: 3 designers, 4 engineers']],
+  text:['Investigators were using flat radar screens and picturing a 3D emergency in their heads. This lets them see, replay and explore an incident in the airspace itself.','We demoed it live to Raytheon engineers and presented it at the Texas A&M Capstone Design Conference.'],url:SITE+'/case-studies/raytheon',cta:'Read the full case study'},
+ {id:'cch',short:"Colette's Home",name:"Colette's Children's Home platform",title:'Protecting user privacy and data tracking',meta:"Colette's Children's Home, enterprise, deployed 2025",src:'cch',video:1,more:[{src:'forms',video:1,alt:'Forms and form history',ar:1.4},{src:'profile',video:1,alt:'Client profile',ar:1.4},{src:'intake',alt:'Sectioned intake, review and confirmation',ar:1.88},{src:'system',alt:'Design system',ar:1.5}],
+  stats:[['+30%','task success in usability testing'],['−45%','time on task in usability testing'],['10','interviews']],
+  text:['A nonprofit shelter for women and children ran entirely on paper, and every grant report was rebuilt by hand in Excel.','I designed its first digital platform for admins, case managers and clients: one source of truth, with permissions that keep sensitive data in the right hands.'],url:SITE+'/case-studies/cch',cta:'Read the full case study'},
+ {id:'thread',name:'Thread',title:'Journaling that meets you where you are',meta:'Concept, first place at a designathon',src:'thread',video:1,stats:[['1st','place, designathon']],
+  text:['A journaling concept that ties what is bothering you into a knot, then helps you revisit it once it has resolved.'],url:'https://devpost.com/software/thread-4uvoqk',cta:'See Thread on Devpost'},
+ {id:'dial',name:'Dial',title:'Rethinking how we browse digital media',meta:'Concept for FigBuild, mobile-first',src:'dial',video:1,stats:[],
+  text:['A mobile-first concept for moving through your photos with a dial.'],url:'https://devpost.com/software/dial-rpkutc',cta:'See Dial on Devpost'},
+ {id:'glowguard',name:'GlowGuard',title:"Your smile's best friend",meta:'Product incubator, first place',src:'glowguard',stats:[['1st','place, product incubator'],['$15k','in investment secured']],
+  text:['A product incubator project that took first place and secured $15k in investment.'],url:SITE+'/work',cta:'See it on jerrydn.com'}
+];
+// Every folder is a list of files. Projects, experiments, about and contact all open the same way.
+// screen: the colour of the drive's screen for that section.
+const FOLDERS=[
+ {id:'work',screen:'#f7f6f2',name:'Work',note:'Product design case studies, from healthcare to VR.',files:PROJECTS},
+ {id:'experiments',screen:'#a9c4ff',name:'Experiments',note:'Interactive prototypes and creative coding.',files:[
+  {name:'Airspace in VR',title:'Airspace in VR',src:'airspace',text:['Flight trails you can stand inside, built with Unity and the Meta XR SDK.']},
+  {name:'Photo folder',title:'Photo folder',src:'folder',video:1,text:['A folder that opens on hover and fans out its photos.']},
+  {name:'Glass widgets',title:'Glass widgets',src:'glass',text:['Translucent system widgets over a ribbed-glass wallpaper.']}]},
+ {id:'motion',screen:'#ff8a57',name:'Motion',note:'Visual and motion experiments.',files:[
+  {name:'Art, in letters',title:'Art, in letters',src:'type',video:1,text:['Three letters, three colour fields, one word.']},
+  {name:'Icon in progress',title:'Icon in progress',src:'icon',video:1,text:['An app icon drawing itself, guides and all.']}]},
+ {id:'journal',screen:'#ffd96a',name:'Journal',note:'Writing and personal observations. No entries yet.',files:[]},
+ {id:'about',screen:'#ffabcd',name:'About',note:'Who I am, where I studied and what I believe.',files:[
+  {name:'Biography',title:'Endlessly curious',src:'jerry',text:["I'm a product designer with an endless curiosity for people, technology, and all the little things that make life interesting.","I've always loved exploring new ideas, learning how things work, and seeing just how far creativity can take us."]},
+  {name:'Education',title:'HCI and Psychology, UC Irvine',src:'stole',text:['Psychology taught me about people and Informatics taught me about systems. Somewhere along the way, I realized design was the bridge between the two.']},
+  {name:'Philosophy',title:'The best technology feels effortlessly human',text:['With a background in psychology, design, and engineering, I love making sense of complicated problems and turning them into thoughtful, intuitive experiences.',"I'm especially drawn to the messy, early stages of building something new, where curiosity, experimentation, and a little imagination can go a long way."]},
+  {name:'Résumé',title:'Résumé',todo:'The résumé file has not been added yet.'}]},
+ {id:'contact',screen:'#9adfb4',name:'Contact',note:'Plug in and say hello.',files:[
+  {id:'hello',name:'Say hello',title:'Get in touch',text:['LinkedIn is the best place to reach me for now.'],url:'https://www.linkedin.com/in/duyjerry',cta:'Message me on LinkedIn'},
+  {name:'Availability',title:'Availability',todo:'Availability has not been set yet.'},
+  {name:'jerrydn.com',title:'jerrydn.com',text:['My main portfolio site, with the full case studies.'],url:SITE,cta:'Visit the site'}]}
+];
+// Stickers are only for fun facts. side b is the back of the drive. In say, *stars* mark the bright words.
+// say shows on hover. under is the surprise you find by peeling the sticker off. peel is the corner it lifts from.
+const STICKERS=[
+ {id:'ny',img:'st-ny',side:'f',x:1.56,y:-1.42,w:.94,h:1.04,r:-.1,peel:[1,-1],say:'Two letters, *tied together*.',under:'I helped design a journal that ties your worries into *a knot*. It took *first place*.'},
+ {id:'ball',img:'st-ball',side:'f',x:.4,y:-2.12,w:.86,h:.86,r:.16,peel:[-1,-1],say:'Always playing *two at once*.',under:'I studied *psychology and informatics*. Design turned out to be the bridge.'},
+ {id:'bill',img:'st-bill',side:'f',x:1.4,y:-2.4,w:1.24,h:.54,r:.07,peel:[1,1],say:'Isn\'t it crazy *how much this controls us?*',under:'A student project of mine once secured *$15k*. Crazy indeed.'},
+ {id:'owner',side:'b',x:-.05,y:1.72,w:3.1,h:1.45,r:.06,peel:[1,1],photo:'jerry',say:'This drive belongs to *Jerry Nguyen*.',under:'If found, *please plug it in*.'},
+ {id:'ciao',img:'st-ciao',side:'b',x:-.62,y:-.2,w:2.3,h:1.64,r:-.1,peel:[1,-1],say:'Ciao means hello *and* goodbye. Handy on a drive.',under:'I\'m always hunting for *good food*. Say ciao and bring a recommendation.',photo2:'coffee'},
+ {id:'lab',side:'b',x:1.36,y:-.5,w:1.05,h:1.2,r:.14,peel:[1,1],say:'I lose sleep to *silly little side quests*.',under:'This whole drive is *one of them*.'},
+ {id:'camera',side:'b',x:.72,y:-1.86,w:1.3,h:1.04,r:.09,peel:[-1,1],say:'Outside of design, I\'m *taking film photos*.',under:'No undo, no delete. *Good practice* for a designer.'}
+];

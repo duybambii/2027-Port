@@ -1,0 +1,57 @@
+# Jerry Nguyen's drive
+
+An interactive 3D hard drive that works as a portfolio. Plain HTML, CSS and JavaScript: there is nothing to install or build.
+
+## Run it on your computer
+
+Open a terminal in this folder and run one of these, then visit the address it prints:
+
+    npx serve
+    python3 -m http.server 8000     # then open http://localhost:8000
+
+Opening `index.html` by double-clicking will not work, because browsers block 3D textures loaded that way. After an edit, save and refresh the page.
+
+## Which file does what
+
+| File | What to change there |
+| --- | --- |
+| `content.js` | Nearly everything you would want to edit: projects, sections, screen colors, status corner, film roll, sticker facts |
+| `index.html` | The home page text on the left (headline, About, Stack), page title and link preview text |
+| `style.css` | Fonts, sizes, spacing and layout of the white page, hover cards and tick-mark menu |
+| `drive.js` | The 3D drive and every interaction |
+| `media/` | Pictures, videos and stickers |
+| `three.min.js` | The 3D library, version 160. Leave it as it is |
+| `favicon.svg`, `share.jpg` | Browser tab icon, and the picture shown when the link is shared |
+
+## Common edits, all in `content.js`
+
+- **Status corner:** `STATUS.now` is the line beside the time. Set `STATUS.open` to something like `'Open to summer roles'` and it replaces that line.
+- **Screen colors:** the `screen:'#...'` value on each entry in `FOLDERS`. Use light colors, because the lettering is dark.
+- **Film roll:** put landscape `.jpg` files in `media/` and list their names, without `.jpg`, in `FILM`.
+- **Add a project:** copy an entry in `PROJECTS`. `src` is the name of its picture in `media/`. Add `video:1` if there is also an `.mp4` with the same name. The drive's screen fits six items per section.
+- **Fill in a placeholder:** entries with `todo:'...'` show a dashed box. Replace `todo` with `text:['...']`, and add `url:'...'` and `cta:'...'` for a link button.
+- **Sticker facts:** in `STICKERS`, `say` shows on hover and `under` shows after peeling. Words between asterisks are bold.
+
+## Feel and motion, in `drive.js`
+
+Search for these names:
+
+- `FADE`: how long a screen color change takes, in milliseconds
+- `tint(`: how the color spreads
+- `function screen(`: everything written on the drive's screen, including text sizes
+- `function film(`: the film roll
+- `napping=true`: how long before the drive goes to sleep (22 seconds on the home page, 60 on an open page)
+- `REST`: the angle the drive rests at
+- `function target(`: the size and position of the drive
+
+## Put it on Vercel
+
+1. In Vercel, choose **Add New > Project** and import this repository.
+2. Set **Root Directory** to `drive`. That tells Vercel to use this folder and not the Next.js site beside it.
+3. Leave the framework preset on **Other**, with no build command, and deploy.
+
+After that, every push to the main branch updates the site.
+
+To put it online without GitHub, run `npx vercel` in this folder and follow the prompts. Use `npx vercel --prod` for the live version.
+
+Once you know the site's address, change `og:image` in `index.html` from `/share.jpg` to the full address, such as `https://your-site.com/share.jpg`. Some apps only show the preview picture with a full address.

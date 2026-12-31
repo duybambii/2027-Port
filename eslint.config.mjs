@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The 3D drive site is plain JavaScript with its own copy of three.js.
+    "drive/**",
   ]),
 ]);
 
