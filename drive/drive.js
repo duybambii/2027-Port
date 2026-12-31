@@ -74,13 +74,13 @@ panel.addEventListener('wheel',()=>{cancelAnimationFrame(jump.r);muteScroll=0},{
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));let trip=0;
 async function route(){ // one place decides what is on screen, from the address
   const[a,b]=location.hash.slice(1).split('/'),d=FOLDERS.findIndex(f=>f.id===a),k=++trip;hide();setMenu(false);
-  if(d<0){if(!paged)return;if(flipped)turn(false);dialTurn-=Math.PI*1.5;B.classList.add('leaving');await wait(160);if(k!==trip)return;B.classList.remove('paged');paged=false;dirty=true;await wait(420);if(k!==trip)return;page.hidden=index.hidden=true;panel.scrollTop=0;B.classList.remove('leaving');return}
+  if(d<0){if(!paged)return;if(flipped)turn(false);dialTurn-=Math.PI*1.5;B.classList.add('leaving');await wait(160);if(k!==trip)return;B.classList.remove('paged');btn.me?.setAttribute('aria-label',spot('me').label);paged=false;dirty=true;await wait(420);if(k!==trip)return;page.hidden=index.hidden=true;panel.scrollTop=0;B.classList.remove('leaving');return}
   const i=Math.max(0,FOLDERS[d].files.findIndex(x=>slug(x)===b));
   if(paged&&d===dir){jump(i);return}
   if(off)replug();setOpen(0);
   touched=true;if(flipped)turn(false);
   if(!paged){dir=d;file=i;paged=true;dirty=true;dialTurn+=Math.PI*1.5;B.classList.add('leaving');await wait(240);if(k!==trip)return;
-    page.style.setProperty('--d',still?'0s':'.22s');page.hidden=index.hidden=false;draw();B.classList.add('fresh');panel.scrollTop=0;B.classList.add('paged');B.classList.remove('leaving');await wait(1500);B.classList.remove('fresh')}
+    page.style.setProperty('--d',still?'0s':'.22s');page.hidden=index.hidden=false;draw();B.classList.add('fresh');panel.scrollTop=0;B.classList.add('paged');btn.me?.setAttribute('aria-label','Back to the home page');B.classList.remove('leaving');await wait(1500);B.classList.remove('fresh')}
   else{nav();B.classList.add('swap');dir=d;file=i;dirty=true;dialTurn+=Math.PI;await wait(190);if(k!==trip)return;page.style.setProperty('--d','0s');draw();panel.scrollTop=0;B.classList.remove('swap');await wait(450)}
   if(k===trip){if(i)jump(i);doc.focus({preventScroll:true})}
 }
@@ -133,7 +133,7 @@ function peek(f){
 function shuffle(k){const F=[...card.querySelectorAll('figure')],n=F.length;F.forEach((e,i)=>{const p=mod(i-k,n);e.dataset.p=p===0?'0':p===1?'1':p===n-1?'-1':'x'})}
 function show(id){
   if(active===id)return;const s=spot(id);clearTimeout(later);if(s.row!=null){if(paged||!HOVER_CARDS)return hide();if(nap>.3){later=setTimeout(()=>over===s.row&&show(id),250);return}}if(active&&active!==id)peelTo[active]=0;active=id;clearInterval(cyc);
-  B.classList.toggle('peeking',s.row!=null);card.innerHTML=s.row!=null?peek(FOLDERS[s.row]):id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>Peel it</small></p></div>`;
+  B.classList.toggle('peeking',s.row!=null);card.innerHTML=s.row!=null?peek(FOLDERS[s.row]):id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>${id==='me'&&paged?'Click to go home':'Peel it'}</small></p></div>`;
 
   if(card.querySelector('figure')){let k=0;shuffle(0);if(!still)cyc=setInterval(()=>shuffle(++k),1500)}
   card.hidden=false;card.classList.remove('in');seat=null;void card.offsetWidth;place();card.classList.add('in');dirty=true}
@@ -152,8 +152,9 @@ let wheelSum=0;addEventListener('wheel',e=>{if(!ready||e.target.closest?.('#pane
 spots.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(moved>7&&e.detail)||!ready)return;const s=spot(b.dataset.s);press[s.id]=performance.now();
   if(s.id==='plug')return off?replug():unplug();if(off)return;
   if(s.id==='prev'||s.id==='next'){nav();return off?0:step(s.id==='next'?1:-1)}
-  if(s.id==='hdr'){nav();return menu?go('drive'):setMenu(true)}
+  if(s.id==='hdr'){nav();const at=e.detail?hitX():null;return menu||(paged&&at!=null&&at<faceTo)?go('drive'):setMenu(true)}
   if(s.id==='dial'){nav();return paged?menu?pick(menuI):setMenu(true):go(FOLDERS[dir].id)}
+  if(s.id==='me'&&paged){nav();return go('drive')} // the face is the way home from any open page
   if(s.card)return wasOpen&&lastType!=='mouse'?hide():show(s.id);
   nav();paged?menu?pick(s.row):jump(s.row):go(FOLDERS[s.row].id)});
 function pick(i){const same=i===dir;setMenu(false);if(!same)go(FOLDERS[i].id)}
@@ -163,7 +164,7 @@ function turn(b){tau=260;flipped=b;const base=Math.round((yawTo-(b?0:Math.PI))/(
 $('#flip').onclick=()=>turn(!flipped);
 // where you grab decides what moves: glass swipes, metal turns, stickers peel, the cable pulls
 function grab(e,id){if(!ready)return;const s=id&&spot(id);down={t0:e.timeStamp,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:e.pointerType,id,k:null,at:s&&(s.row!=null||id==='hdr')?'glass':id==='plug'?'plug':s?.peel?'peel':onGlass(e)?'glass':'metal',o0:openTo};if(s?.peel){down.p={x:e.clientX/innerWidth*2-1,y:e.clientY/innerHeight*2-1};down.g=local(down.p,0,s);if(!down.g)down.at='metal'}vel=0;lastX=e.timeStamp;moved=0;floor.classList.add('drag')}
-let onGlass=()=>false,scale=100;let hand=0,poke=-1e9;const from={x:0,y:0};for(const n of['pointerdown','pointermove'])addEventListener(n,e=>{poke=performance.now();from.x=e.clientX/innerWidth*2-1;from.y=e.clientY/innerHeight*2-1},{passive:true,capture:true});
+let hitX=()=>null;const faceTo=256;let onGlass=()=>false,scale=100;let hand=0,poke=-1e9;const from={x:0,y:0};for(const n of['pointerdown','pointermove'])addEventListener(n,e=>{poke=performance.now();from.x=e.clientX/innerWidth*2-1;from.y=e.clientY/innerHeight*2-1},{passive:true,capture:true});
 function pull(e){const D=down,dx=e.clientX-D.x,dy=e.clientY-D.y,X=e.clientX-D.x0,Y=e.clientY-D.y0,n=e.timeStamp;D.x=e.clientX;D.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved<=7&&!D.k)return;
   if(!D.k){hide();const side=Math.abs(X)>Math.abs(Y);
     D.k=openTo?'open':D.at==='plug'||(off&&D.at==='plug')?'plug':off?'turn':D.at==='peel'?'peel':side?(D.at==='glass'&&!flipped?'hand':'turn'):paged||flipped?'turn':'open';if(D.k==='peel'){peelTo[D.id]=0}}
@@ -285,6 +286,7 @@ parts.screen=[bz,paperM,panelM];
 const mug=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='media/face.svg'}),FR=1199/1316;
 const edged=(w,b)=>canvas(w+2*b,Math.round(w*FR)+2*b,g=>{if(!mug)return;const h=w*FR,q=canvas(w+2*b,Math.round(h)+2*b,k=>{k.drawImage(mug,b,b,w,h);k.globalCompositeOperation='source-in';k.fillStyle='#fdfdfb';k.fillRect(0,0,w+2*b,h+2*b)});for(let a=0;a<40;a++)g.drawImage(q,Math.cos(a*.157)*b*.9,Math.sin(a*.157)*b*.9);g.drawImage(mug,b,b,w,h)});
 const logo=edged(520,16);let faceX=72;
+hitX=()=>{const o=local(from,0);return o?((o.x-SX)/SW+.5)*CW:null}; // where on the glass the last press landed
 function drawLogo(g,x,y,w){const h=w*logo.height/logo.width;g.drawImage(logo,x,y,w,h);inkU.keep.value.set(x/CW,1-(y+h)/CH,(x+w)/CW,1-y/CH)}
 const GREY=[138,138,144],tones=FOLDERS.map(f=>[1,3,5].map(i=>parseInt(f.screen.slice(i,i+2),16))),INK='#151515';let wasOpened=false,openedAt=-1e9,rowMove=false,rowT=0;
 const rowA=[0,0,0,0,0,0];let listKey='',listAt=0,factOf=null,factAt=0,napAt=0;

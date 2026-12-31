@@ -29,7 +29,7 @@ Opening `index.html` by double-clicking will not work, because browsers block 3D
 - **Hover cards:** set `HOVER_CARDS` to `false` to remove the black preview card and keep only the color change.
 - **Section colors:** the `screen:'#...'` value on each entry in `FOLDERS`. The section's name takes this color on hover, and it fills the screen when the section opens. Use fairly deep colors, because the lettering on top is white.
 - **Headline pictures:** in `index.html`, each `<span class="ph" data-p="jerry,coffee,grad">` is a part of the sentence that throws out pictures. `data-p` lists the three `.jpg` names from `media/`.
-- **Logo:** `media/face.svg` is the face on the screen and on the sticker. `favicon.svg` is a copy for the browser tab.
+- **Logo:** `media/face.svg` is the face on the screen and on the sticker. Clicking either one on an open page goes home. `favicon.svg` is a copy for the browser tab.
 - **Film roll:** put landscape `.jpg` files in `media/` and list their names, without `.jpg`, in `FILM`.
 - **Add a project:** copy an entry in `PROJECTS`. `src` is the name of its picture in `media/`. Add `video:1` if there is also an `.mp4` with the same name. The drive's screen fits six items per section.
 - **Fill in a placeholder:** entries with `todo:'...'` show a dashed box. Replace `todo` with `text:['...']`, and add `url:'...'` and `cta:'...'` for a link button.
