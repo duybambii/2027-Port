@@ -26,6 +26,7 @@ Opening `index.html` by double-clicking will not work, because browsers block 3D
 ## Common edits, all in `content.js`
 
 - **Status corner:** `STATUS.now` is the line beside the time. Set `STATUS.open` to something like `'Open to summer roles'` and it replaces that line.
+- **Hover cards:** set `HOVER_CARDS` to `false` to remove the black preview card and keep only the color change.
 - **Screen colors:** the `screen:'#...'` value on each entry in `FOLDERS`. Use light colors, because the lettering is dark.
 - **Film roll:** put landscape `.jpg` files in `media/` and list their names, without `.jpg`, in `FILM`.
 - **Add a project:** copy an entry in `PROJECTS`. `src` is the name of its picture in `media/`. Add `video:1` if there is also an `.mp4` with the same name. The drive's screen fits six items per section.
@@ -37,6 +38,7 @@ Opening `index.html` by double-clicking will not work, because browsers block 3D
 Search for these names:
 
 - `FADE`: how long a screen color change takes, in milliseconds
+- `napV+=`: how gently it falls asleep and wakes. Smaller numbers on that line are slower
 - `tint(`: how the color spreads
 - `function screen(`: everything written on the drive's screen, including text sizes
 - `function film(`: the film roll
@@ -47,8 +49,7 @@ Search for these names:
 ## Put it on Vercel
 
 1. In Vercel, choose **Add New > Project** and import this repository.
-2. Set **Root Directory** to `drive`. That tells Vercel to use this folder and not the Next.js site beside it.
-3. Leave the framework preset on **Other**, with no build command, and deploy.
+2. Press **Deploy**. `vercel.json` in the main folder already holds the settings.
 
 After that, every push to the main branch updates the site.
 

@@ -21,7 +21,7 @@ $('#sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.setAttribute('aria-pres
 const card=$('#card'),page=$('#page'),doc=$('#doc'),index=$('#index'),floor=$('#floor'),small=()=>innerWidth<=860;
 let ready=false,paged=false,dir=0,file=0,active=null,dirty=true,touched=false,dialTurn=0,flipped=false,yaw=0,yawTo=0,pitch=0,mouse={x:0,y:0},down=null,moved=0,dialDrag=null,muteScroll=0;
 // what makes the drive feel alive: disk speed, swipe, layers, cable, sleep
-let rpm=0,push=0,menu=false,menuI=0,over=null,openV=0,openTo=0,hot=null,cut=0,cutTo=0,off=false,mountAt=-1e9,napping=false,nap=0,lastMove=performance.now(),tau=260,vel=0,lastX=0,shake=-1e9;
+let rpm=0,push=0,menu=false,menuI=0,over=null,openV=0,openTo=0,hot=null,cut=0,cutTo=0,off=false,mountAt=-1e9,napping=false,nap=0,napV=0,bob=0,lastMove=performance.now(),tau=260,vel=0,lastX=0,shake=-1e9;
 const peelTo={};let local=()=>null;
 /* ---------- memory: what this browser saw last time ---------- */
 let mem={};try{mem=JSON.parse(localStorage.getItem('jdn-drive'))||{}}catch{}mem.read=mem.read||{};mem.tried=mem.tried||{};
@@ -29,7 +29,7 @@ const store=()=>{try{localStorage.setItem('jdn-drive',JSON.stringify(mem))}catch
 const ago=ms=>{const m=ms/6e4;if(m<1)return'moments ago';if(m<60)return(m|0)+' minute'+(m<2?'':'s')+' ago';if(m<1440)return(m/60|0)+' hour'+(m<120?'':'s')+' ago';return m<2880?'yesterday':(m/1440|0)+' days ago'};
 const lastSeen=since?'Last mounted '+ago(Date.now()-since):'First time mounted';mem.last=Date.now();store();
 const tried=()=>{};
-function alive(){lastMove=performance.now();if(napping){napping=false;shake=lastMove;dirty=true}}
+function alive(){lastMove=performance.now();if(napping){napping=false;dirty=true}}
 for(const n of['pointermove','pointerdown','wheel','keydown','touchmove'])addEventListener(n,alive,{passive:true,capture:true});
 const rev=(d,most=1)=>{if(off||still)return;rpm=clamp(rpm+Math.abs(d)*.0009,0,most);push=clamp(push+d*.012,-1.6,1.6);if(rpm>.45)tried('scroll')};
 const slug=x=>x.id||x.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-'),nick=x=>x.short||x.name;
@@ -121,22 +121,30 @@ const rowFor=i=>paged&&!menu?FOLDERS[dir].files[i]:FOLDERS[i];
 function relabel(){for(let i=0;i<6;i++){const x=rowFor(i);btn['row'+i].hidden=!x;if(x)btn['row'+i].setAttribute('aria-label','Open '+(x.name))}btn.hdr.hidden=!paged;btn.hdr.setAttribute('aria-label',menu?'Back to the start':'All sections')}
 
 /* ---------- hover cards ---------- */
+let cyc;const drv='<svg viewBox="0 0 18 18"><path d="M3 1h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm1 3v6h10V4zm1 8.500v2h2v-2z" fill-rule="evenodd"/></svg>';
 function clock(){
   const n=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),h=n.getHours()+n.getMinutes()/60,R=(a,x,y1,y2,w,c)=>`<path d="M50 ${y1}V${y2}" transform="rotate(${a} 50 50)" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,X=4+h/24*192,C=x=>30-22*Math.exp(-(((x-104)/42)**2));
   let t='';for(let i=0;i<60;i++)t+=R(i*6,0,6,i%5?10:15,i%5?.7:1.7,i%5?'#77777b':'#fff');let p='';for(let x=2;x<=198;x+=4)p+=(p?'L':'M')+x+' '+C(x).toFixed(1);
   return`<div class="fact"><div class="tile"><svg viewBox="0 0 100 100" width="126"><g fill="#fff" font-size="12" font-weight="600" text-anchor="middle"><text x="50" y="30">12</text><text x="77" y="54.500">3</text><text x="50" y="80">6</text><text x="23" y="54.500">9</text><text x="50" y="66" font-size="7" fill="#a0a0a4">Pacific</text></g>${t}${R(h*30,0,50,29,3.4,'#fff')}${R(n.getMinutes()*6,0,50,16,2.4,'#fff')}<g>${still?'':`<animateTransform attributeName="transform" type="rotate" from="${n.getSeconds()*6} 50 50" to="${n.getSeconds()*6+360} 50 50" dur="60s" repeatCount="indefinite"/>`}${R(still?n.getSeconds()*6:0,0,58,11,1,'#ff9cc6')}</g><circle cx="50" cy="50" r="2.600" fill="#171717" stroke="#ff9cc6" stroke-width="1.500"/></svg></div><div><p><b>${n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</b> now, Pacific. The drive is <b>online</b>.</p><svg class="day" viewBox="0 0 200 44"><path d="M0 26H200" stroke="#3b3b3e"/><path d="${p}" fill="none" stroke="#8d8d91" stroke-width="2"/><circle cx="${X}" cy="${C(X)}" r="5" fill="#ff9cc6"/></svg><small>Availability not set yet</small></div></div>`}
+let later;
+function peek(f){
+  const pill=`<div class="pill">${drv}<span>jdn/<b>${esc(f.id)}</b></span></div>`,t=f.files.filter(x=>x.src).slice(0,4);
+  if(t.length<2)return`<div class="peek short">${pill}<p class="note">${two(f.id==='contact'?'Plug in and *say hello*.':f.id==='journal'?'Writing and observations. *No entries yet.*':f.note)}</p></div>`;
+  return`<div class="peek">${pill}${t.map((x,i)=>`<figure data-k="${i}"><img src="media/${x.src}.jpg" alt=""><figcaption>${esc(nick(x))}</figcaption></figure>`).join('')}</div>`}
+function shuffle(k){const F=[...card.querySelectorAll('figure')],n=F.length;F.forEach((e,i)=>{const p=mod(i-k,n);e.dataset.p=p===0?'0':p===1?'1':p===n-1?'-1':'x'})}
 function show(id){
-  if(active===id)return;const s=spot(id);if(s.row!=null)return hide();if(active&&active!==id)peelTo[active]=0;active=id;
-  card.innerHTML=id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>Peel it</small></p></div>`;
+  if(active===id)return;const s=spot(id);clearTimeout(later);if(s.row!=null){if(paged||!HOVER_CARDS)return hide();if(nap>.3){later=setTimeout(()=>over===s.row&&show(id),250);return}}if(active&&active!==id)peelTo[active]=0;active=id;clearInterval(cyc);
+  card.innerHTML=s.row!=null?peek(FOLDERS[s.row]):id==='led'?clock():under(s)||`<div class="fact"><div class="tile">${s.photo?`<img src="media/${s.photo}.jpg" alt="">`:`<img class="st" src="${art[id]}" alt="">`}</div><p>${two(s.say)}<small>Peel it</small></p></div>`;
 
+  if(card.querySelector('figure')){let k=0;shuffle(0);if(!still)cyc=setInterval(()=>shuffle(++k),1500)}
   card.hidden=false;card.classList.remove('in');seat=null;void card.offsetWidth;place();card.classList.add('in');dirty=true}
 const under=s=>peelTo[s.id]?`<div class="fact found"><div class="tile"><img class="${s.photo2?'':'st'}" src="${s.photo2?`media/${s.photo2}.jpg`:art[s.id]}" alt=""></div><p>${two(s.under)}</p></div>`:'';
-function hide(){if(active&&peelTo[active]&&!(down&&down.k==='peel'))peelTo[active]=0;active=null;card.hidden=true;dirty=true}
+function hide(){if(active&&peelTo[active]&&!(down&&down.k==='peel'))peelTo[active]=0;active=null;clearInterval(cyc);clearTimeout(later);card.hidden=true;dirty=true}
 let seat=null,place=()=>{};const pts={};
 let lastType='mouse',wasOpen=false;
-spots.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||down||dialDrag||!ready||off||openTo)return;const s=spot(b.dataset.s);touched=true;dirty=true;over=s.row??null;if(s.row!=null&&!paged){hide();dir=s.row}else if(s.card)show(s.id);else hide()});
+spots.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||down||dialDrag||!ready||off||openTo)return;const s=spot(b.dataset.s);touched=true;dirty=true;over=s.row??null;if(s.row!=null&&!paged){dir=s.row;show(s.id)}else if(s.card)show(s.id);else hide()});
 spots.addEventListener('pointerout',e=>{over=null;dirty=true;if(e.pointerType==='mouse'&&!down&&!peelTo[active]&&!e.relatedTarget?.closest?.('#spots'))hide()});
-spots.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const s=spot(e.target.dataset.s);if(s.row!=null&&!paged){touched=true;dir=s.row}if(s.card)show(s.id)});spots.addEventListener('focusout',hide);
+spots.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const s=spot(e.target.dataset.s);if(s.row!=null&&!paged){touched=true;dir=s.row}if(s.row!=null||s.card)show(s.id)});spots.addEventListener('focusout',hide);
 const angle=e=>{const r=btn.dial.getBoundingClientRect();return Math.atan2((e.clientY-r.top-r.height/2)*r.width/r.height,e.clientX-r.left-r.width/2)};
 spots.addEventListener('pointerdown',e=>{lastType=e.pointerType;moved=0;wasOpen=active===e.target.dataset.s;if(e.target===btn.dial){dialDrag={a:angle(e),sum:0};btn.dial.setPointerCapture(e.pointerId)}else grab(e,e.target.dataset.s)});
 btn.dial.addEventListener('pointermove',e=>{if(!dialDrag)return;const a=angle(e);let d=a-dialDrag.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;dialDrag.a=a;dialDrag.sum+=d;moved+=Math.abs(d)*30;while(Math.abs(dialDrag.sum)>.42){const n=Math.sign(dialDrag.sum);dialDrag.sum-=n*.42;step(n)}});
@@ -252,7 +260,7 @@ function tint(now,dt,ease){
   paperU.base.value.copy(hues[hue]);for(let i=0;i<WAVES;i++){const w=waves[i],o=paperU.wo.value[i];if(!w){o.z=-99;continue}const t=clamp((now-w.t)/FADE,0,1);o.set(w.x,w.y,-2.6+(w.R+5.2)*(t*t*(3-2*t)));paperU.wc.value[i].copy(hues[w.i])}
   if(!(down&&down.k==='hand'))hand-=hand*ease(110);
   // ink: dark on a lit screen, white on a dark one, untouched for the film
-  const h=hues[want],l=(h.x*.3+h.y*.59+h.z*.11)*paperU.on.value;inkU.film.value=nap>.5?1:0;inkU.ink.value.setScalar(l>.4?.075:1)}
+  const h=hues[want],l=(h.x*.3+h.y*.59+h.z*.11)*awake*(off?.1:1);inkU.film.value=nap>.5?1:0;inkU.ink.value.setScalar(l>.4?.075:1)}
 const inkU={m:{value:st},film:{value:0},ink:{value:new T.Vector3(1,1,1)}};
 // Film roll: what the glass shows when nobody is around.
 const reel=FILM.map(n=>{const i=new Image;i.src=`media/${n}.jpg`;return i});
@@ -267,7 +275,9 @@ const rowA=[0,0,0,0,0,0];let listKey='',listAt=0,factOf=null,factAt=0,napAt=0;
 const pacific=()=>new Date().toLocaleTimeString('en-US',{timeZone:STATUS.zone,hour:'numeric',minute:'2-digit'});
 function screen(now,t,lit){
  const g=sg;g.clearRect(0,0,CW,CH);if(lit<=0)return void(st.needsUpdate=true);g.globalAlpha=lit;if(off){g.fillStyle='#ffffffb0';g.font='400 50px Barlow, sans-serif';g.textAlign='center';g.fillText('Drive disconnected',CW/2,CH/2);g.textAlign='left';g.globalAlpha=1;st.needsUpdate=true;return}
- if(nap>.5){film(g,now);g.globalAlpha=1;st.needsUpdate=true;return}
+ // going to sleep the menu fades out, then the film fades in; waking is the same in reverse
+ if(nap>.5){g.globalAlpha=seg(nap,.55,.95);film(g,now);g.globalAlpha=1;st.needsUpdate=true;return}
+ if(nap>0){lit*=1-seg(nap,.05,.45);g.globalAlpha=lit}
  const mt=now-mountAt;if(mt<1500){const p=clamp(mt/1200,0,1);g.fillStyle='#fff';g.font='400 52px Barlow, sans-serif';g.fillText(p<1?'Remounting…':'Welcome back',60,360);for(let i=0;i<36;i++){g.fillStyle=i<p*36?foil(g):'#ffffff24';g.fillRect(60+(i%18)*50.5,450+(i/18|0)*56,42,46)}g.globalAlpha=1;st.needsUpdate=true;return}
  g.textBaseline='middle';g.fillStyle='#fff';
  if(!ready&&t<7){const p=seg(t,2.4,6.4);g.font='600 130px Barlow, sans-serif';g.fillText('JDN.',56,190);g.font='400 46px Barlow, sans-serif';g.fillText(p<1?'Mounting personal drive…':'Ready',60,360);g.fillStyle='#ffffffb4';g.font='400 38px Barlow, sans-serif';g.textAlign='right';g.fillText(lastSeen,CW-64,86);g.textAlign='left';g.fillStyle='#fff';
@@ -392,7 +402,7 @@ function target(){ // where the drive rests, given how wide the page is
   const l=vw*(paged?(vw<=1180?.72:.72):.5),s=vw-l;if(paged){const w=Math.min(s*.84,(vh-navH-92)/1.42),top=(vh-w*1.4-40-navH)/2;return{x:l+s*.5,y:top+w*.7,w}}
   const w=Math.min(s*.66,vh*.53);return{x:l+s*(.5-.06*openV),y:vh*(.465+.03*openV),w:lerp(w,Math.min(s*.38,vh*.33),openV)}}
 place=()=>{if(!active||!pts[active])return;const p=pts[active],s=spot(active),a=p,X=a.reduce((q,b)=>q+b[0],0)/4,t=Math.min(...a.map(b=>b[1])),b=Math.max(...a.map(b=>b[1])),w=card.offsetWidth,h=card.offsetHeight;
-  card.classList.remove('side');
+    if(s.row!=null&&!small()){const L=Math.min(p[0][0],p[3][0]),cy=(p[0][1]+p[3][1])/2,y=clamp(cy-h*.4,12,vh-h-12);card.className=card.className.replace('below','').replace('side','').trim()+' side';card.style.left=Math.max(12,L-w-24)+'px';card.style.top=y+'px';card.style.setProperty('--ny',cy-y+'px');card.style.setProperty('--ox','100%');card.style.setProperty('--oy',cy-y+'px');return}card.classList.remove('side');
   if(!seat)seat=t-h-18>8?'above':'below';const x=clamp(X-w*.5,12,vw-w-12),y=clamp(seat==='above'?t-h-16:b+16,8,vh-h-8),nx=clamp(X-x,44,w-44);card.style.left=x+'px';card.style.top=y+'px';card.style.setProperty('--nx',nx+'px');card.style.setProperty('--ox',nx+'px');card.style.setProperty('--oy',seat==='above'?'100%':'0%');card.classList.toggle('below',seat==='below')};
 const REST={x:-.2,y:-.36,z:-.045};let plug1=0,sway={x:0,y:0},lastDraw=0,dialA=0,at=null,awake=0,fade=0,lit=null,wasPaged=null,prev=performance.now();
 const msg=$('#bootmsg'),say=m=>{if(msg.textContent!==m)msg.textContent=m};
@@ -403,7 +413,8 @@ peeled=id=>{const c=curl[id];return{L:c.L,part:c.L/(2*reach(c,c.x,c.y))}};
 onGlass=e=>{if(flipped||!ready)return false;const p=local({x:e.clientX/innerWidth*2-1,y:e.clientY/innerHeight*2-1},0);return!!p&&Math.abs(p.x-SX)<SW/2&&Math.abs(p.y-SY)<SH/2};
 function live(now,t,dt,ease){
   // asleep after a while with nobody around
-  if(!napping&&ready&&!off&&!openTo&&!active&&!down&&now-lastMove>(paged?60000:22000)){napping=true;napAt=now}nap+=((napping?1:0)-nap)*ease(napping?700:180);
+  if(!napping&&ready&&!off&&!openTo&&!active&&!down&&now-lastMove>(paged?60000:22000)){napping=true;napAt=now}// falls asleep and wakes on a slow curve with no start or stop you can feel
+  if(still){nap=napping?1:0}else{const w=napping?2.8:3.4,h=dt/1000;napV+=((napping-nap)*w*w-napV*2*w)*h;nap=clamp(nap+napV*h,0,1);if(!napping&&nap<.002)nap=napV=0}bob+=dt/lerp(1900,1500,nap);
   // the magnet settles, and the dial rides along with it
   rpm*=Math.exp(-dt/(off?380:900));if(rpm<.002)rpm=0;push*=Math.exp(-dt/90);if(!still)dialTurn+=rpm*rpm*.006*dt;
   tint(now,dt,ease);paperU.on.value=awake*(off?.1:1)*(1-nap*.97);
@@ -434,7 +445,7 @@ function frame(now){
   const swing=Math.min(1,Math.abs(yawTo-yaw)/3),kick=t>2?Math.exp(-(t-2)*7)*Math.sin((t-2)*30)*.09:0;
   const X=lerp(mid.x+(1-slide)*vw,at.x,go4),Y=lerp(mid.y,at.y,go4),k=lerp(mid.w,at.w*(1-.1*Math.sin(Math.PI*swing)),go4)*unit/W;
   rig.position.set((X-vw/2)*unit,(vh/2-Y)*unit,0);rig.scale.setScalar(k);
-  const sk=now-shake,jolt=still?0:Math.exp(-sk/140)*Math.sin(sk/18)*.05,br=ready&&!still?Math.sin(now/(napping?1500:1900)):0;
+  const sk=now-shake,jolt=still?0:Math.exp(-sk/140)*Math.sin(sk/18)*.05,br=ready&&!still?Math.sin(bob):0;
   d.rotation.set(lerp(lerp(-.2,REST.x,go4),-1.02,e3)+pitch+sway.x+nap*.2,lerp(lerp(spin,REST.y+Math.PI*2,go4)+yaw+sway.y+(1-slide)*-1.1,Math.PI*2*Math.round((yaw+Math.PI*2)/(2*Math.PI)),e3),lerp(REST.z*go4+(1-slide)*.2,-.5,e3)+jolt-nap*.05);d.position.y=kick+jolt+br*(.035+nap*.03)-nap*.12;d.scale.setScalar(1+br*.006*(1+nap));
   plug1+=((paged?1:0)-plug1)*ease(paged?170:260);cable.position.y=(1-plugIn)*-3.2-plug1*16-cut-e3*9;cable.rotation.z=still?0:Math.sin(now/900)*.05*Math.min(1,cut);cable.visible=plug1<.97&&openV<.9;shade.material.opacity=slide*.8;
   if(t>2&&!snapped){snapped=true;0}if(t>2.35&&!spun){spun=true;0}
@@ -442,7 +453,7 @@ function frame(now){
   dialA+=(-dialTurn-dialA)*ease(130);dial.rotation.z=dialA;
   for(const[id,g]of[['prev',kPrev],['next',kNext]])g.position.z=F-.045*Math.max(0,1-(now-(press[id]??-1e9))/180);const dz=.05*Math.max(0,1-(now-(press.dial??-1e9))/200);dial.position.z=F-dz;dtop.position.z=F+.252-dz;
   if(ready&&!touched&&!still&&!napping&&!off&&!openTo&&now-lastDraw>60){const i=Math.floor(now/6500)%FOLDERS.length;if(i!==dir)dir=i}
-  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.5?30:now-listAt<560||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
+  awake+=((off&&now-shake>1400?.0:ready?1:on)-awake)*ease(110);if(now-lastDraw>(nap>.01&&nap<.97?0:nap>.5?30:now-listAt<560||now-factAt<640||Math.abs(hand)>.01?0:50)||dirty){lastDraw=now;dirty=false;screen(now,t,awake)}
   if(wasPaged!==paged+'/'+dir+menu){wasPaged=paged+'/'+dir+menu;relabel()}
   if(!ready)say(t<2?'Connecting':t<3.3?'Mounting personal drive…':t<6.8?'Scanning':'Ready');if(t>=6.9&&!ready){finish()}
   d.updateWorldMatrix(true,true);const fz=v.setFromMatrixColumn(d.matrixWorld,2).normalize().z;
@@ -451,7 +462,7 @@ function frame(now){
   place();if(!lays.hidden)tags();
   R.clear();cam.layers.enableAll();R.render(scene,cam);
   // everything but the hovered object drains to pale grey
-  const on2=active?active:hot!==null&&openV>.6?'lay'+hot:null;if(on2){const g=on2;if(lit!==g){lit&&parts[lit].forEach(e=>e.layers.set(0));lit=g;parts[g].forEach(e=>e.layers.enable(1))}}
+  const on2=active?(spot(active).row!=null?'screen':active):hot!==null&&openV>.6?'lay'+hot:null;if(on2){const g=on2;if(lit!==g){lit&&parts[lit].forEach(e=>e.layers.set(0));lit=g;parts[g].forEach(e=>e.layers.enable(1))}}
   fade+=(((on2&&!(down&&down.k==='peel'))?1:0)-fade)*ease(90);floor.style.opacity=1;
   if(fade>.01){R.copyFramebufferToTexture(org,shot);post.material.uniforms.k.value=fade;R.render(ps,pc);R.clearDepth();cam.layers.set(1);R.render(scene,cam);cam.layers.enableAll()}
 }

@@ -2,13 +2,15 @@
 const SITE='https://jerrydn.com';
 // The corner of the drive's screen. open: a short availability line, such as 'Open to summer roles'. It replaces the 'now' line once it is filled in.
 const STATUS={zone:'America/Los_Angeles',now:'Working on this drive',open:null};
+// The black card that previews a page when you hover over its name on the drive. Set to false for the color change alone.
+const HOVER_CARDS=true;
 // The film roll that plays on the screen when the drive is left alone. Names of .jpg files in media/, landscape works best.
 const FILM=['coffee','grad','jerry','stole'];
 const PROJECTS=[
- // The clinic is not named here on purpose, following the privacy rule in AGENTS.md. The picture is a drawing with made-up numbers.
- {id:'clinic',short:'Clinic quotas',name:'Clinic quota tracker',title:'Streamlining healthcare quota management',meta:'Healthcare platform, launched in four clinics, 2026',src:'clinic',
-  stats:[['65%','faster to update a provider’s count'],['63%','faster to set daily quotas (projected)'],['10+','hours of staff time saved a week (projected)'],['4','clinics using it']],
-  text:['Provider capacity was tracked in several disconnected places, so staff checked each one while the patient waited on the phone.','I led design on one shared, live view. One rule guided every decision: the more damage a mistake can do, the more deliberate the action.']},
+ // Jerry has approved naming the clinic and showing its screens here.
+ {id:'clchc',short:'CLCHC',name:'Celebrating Life Community Health Center',title:'Streamlining healthcare quota management',meta:'Quota tracker, launched in four clinics, 2026',src:'quota',video:1,more:[{src:'needs',alt:'Map of what the clinics needed',ar:1.32}],
+  stats:[['65%','faster to update a quota'],['63%','faster to set daily quotas (projected)'],['10+','hours of staff time saved a week (projected)'],['4','clinics using it']],
+  text:['Provider capacity was tracked in three disconnected places, so daily counts were wrong and providers became overbooked.','I turned the fragmented call center into one live, trusted system. One rule guided every decision: the more damage a mistake can do, the more deliberate the action.'],url:SITE+'/case-studies/clchc',cta:'Read the full case study'},
  {id:'airspace',short:'Raytheon',name:'Raytheon airspace replay',title:'Rebuilding a better sky in a 3D VR environment',meta:'Raytheon, defense, deployed 2026',src:'airspace',more:[{src:'sky',video:1,alt:'Aircraft details shown inside the airspace',ar:1.78},{src:'playback',video:1,alt:'Playback and plane search panels in VR',ar:1.78},{src:'insights',alt:'Three research insights',ar:1.84},{src:'loop',alt:'The investigation loop: find, follow, replay, inspect',ar:1.84}],
   stats:[['10+','investigators and analysts interviewed'],['2','platforms: desktop and Meta Quest 3'],['7','people: 3 designers, 4 engineers']],
   text:['Investigators were using flat radar screens and picturing a 3D emergency in their heads. This lets them see, replay and explore an incident in the airspace itself.','We demoed it live to Raytheon engineers and presented it at the Texas A&M Capstone Design Conference.'],url:SITE+'/case-studies/raytheon',cta:'Read the full case study'},
