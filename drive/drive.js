@@ -345,14 +345,43 @@ gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(2.2)),k.a*amt*k.r);
 #include <colorspace_fragment>
 }`;
 
+// What each sticker is made of: skin paints it, mat is how it takes the light.
+const gray=(w,h,f)=>{const t=tex(canvas(w/2|0,h/2|0,g=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);g.scale(.5,.5);f(g)}),1);return t};
+const crack=(g,w,h,n,f)=>{for(let i=0;i<n;i++){let x=rnd()*w,y=rnd()*h,a=rnd()*6.3;g.beginPath();g.moveTo(x,y);for(let j=0;j<5+rnd()*9;j++){a+=(rnd()-.5)*1.5;x+=Math.cos(a)*w*.028;y+=Math.sin(a)*w*.028;g.lineTo(x,y)}f(g,i);g.stroke()}};
+const CELL=5.618,EDGE=5.056; // the chicken's pixel grid, in hundredths of its width
+const FEEL={
+ paper:{skin(g,w,h){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(222,200,150,.2)';g.fillRect(0,0,w,h);
+   for(let i=0;i<9000;i++){g.fillStyle=rnd()<.5?`rgba(255,250,238,${rnd()*.34})`:`rgba(70,48,24,${rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.4,1+rnd()*2.4)}
+   for(let i=0;i<150;i++){g.strokeStyle=rnd()<.6?'rgba(255,250,235,.4)':'rgba(90,66,40,.22)';g.lineWidth=1.2;const x=rnd()*w,y=rnd()*h,a=rnd()*6.3,l=8+rnd()*26;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l,y+Math.sin(a)*l,x+Math.cos(a+.7)*l*1.5,y+Math.sin(a+.7)*l*1.5);g.stroke()}g.restore()},
+  mat:(w,h)=>({roughness:.98,envMapIntensity:.32,bumpScale:2.4,bumpMap:gray(w,h,g=>{for(let i=0;i<16000;i++){const v=90+rnd()*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*4,2+rnd()*4)}})})},
+ stitch:{skin(g,w,h,k,o){const c=CELL*k,x0=o+EDGE*k,y0=h*.0455+EDGE*k;g.save();g.globalCompositeOperation='source-atop';g.lineCap='round';
+   // one cross-stitch per pixel of the art, and a corded rim
+   for(let y=-2;y<20;y++)for(let x=-2;x<19;x++){const X=x0+x*c,Y=y0+y*c;g.fillStyle='rgba(40,20,6,.07)';g.fillRect(X,Y,c,c);
+    for(const[a,b,e,f]of[[.16,.16,.84,.84],[.84,.16,.16,.84]]){g.lineWidth=c*.36;g.strokeStyle='rgba(30,14,4,.2)';g.beginPath();g.moveTo(X+a*c+2,Y+b*c+3);g.lineTo(X+e*c+2,Y+f*c+3);g.stroke();g.lineWidth=c*.24;g.strokeStyle='rgba(255,248,230,.5)';g.beginPath();g.moveTo(X+a*c,Y+b*c);g.lineTo(X+e*c,Y+f*c);g.stroke()}}g.restore()},
+  mat:(w,h,k,o)=>({roughness:.86,envMapIntensity:.4,bumpScale:2.2,bumpMap:gray(w,h,g=>{const c=CELL*k,x0=o+EDGE*k,y0=h*.0455+EDGE*k;g.lineCap='round';g.fillStyle='#303030';g.fillRect(0,0,w,h);for(let y=-2;y<20;y++)for(let x=-2;x<19;x++)for(const[a,b,e,f]of[[.16,.16,.84,.84],[.84,.16,.16,.84]])for(const[l,v]of[[.36,'#8a8a8a'],[.16,'#e8e8e8']]){g.lineWidth=c*l;g.strokeStyle=v;g.beginPath();g.moveTo(x0+(x+a)*c,y0+(y+b)*c);g.lineTo(x0+(x+e)*c,y0+(y+f)*c);g.stroke()}})})},
+ cracked:{skin(g,w,h){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(226,196,128,.2)';g.fillRect(0,0,w,h);g.lineJoin='round';
+   crack(g,w,h,70,(g,i)=>{g.strokeStyle='rgba(60,40,24,.4)';g.lineWidth=5+i%3});g.restore();g.save();g.globalCompositeOperation='source-atop';
+   crack(g,w,h,52,(g,i)=>{g.strokeStyle='#efe9da';g.lineWidth=1.5+i%4});
+   for(let i=0;i<34;i++){const x=rnd()*w,y=rnd()*h,r=w*(.006+rnd()*rnd()*.034);g.fillStyle='#eee7d6';g.beginPath();for(let a=0;a<6.28;a+=.7)g.lineTo(x+Math.cos(a)*r*(.5+rnd()),y+Math.sin(a)*r*(.5+rnd()));g.fill()}g.restore()},
+  mat:(w,h)=>({roughness:.5,envMapIntensity:.65,bumpScale:3,bumpMap:gray(w,h,g=>crack(g,w,h,120,(g,i)=>{g.strokeStyle='#202020';g.lineWidth=2+i%4}))})},
+ gloss:{mat:()=>({roughness:.22,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.1})}};
+// rubbed edges, folds and scuffs
+function tear(g,w,h,n){const q=6,W=w/q|0,H=h/q|0,m=canvas(W,H,k=>k.drawImage(g.canvas,0,0,W,H)).getContext('2d').getImageData(0,0,W,H).data,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&m[(y*W+x)*4+3]>128,E=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(on(x,y)&&!(on(x-1,y)&&on(x+1,y)&&on(x,y-1)&&on(x,y+1)))E.push([x*q,y*q]);if(!E.length)return;
+  g.save();g.globalCompositeOperation='source-atop';
+  for(let i=0;i<Math.floor(n*2.9);i++){const x=w*(i?.8:.2),y=h*(i?.72:.3),a=rnd()*3.1;for(const[o,c,l]of[[7,'rgba(50,40,30,.16)',18],[0,'rgba(250,246,236,.5)',3]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(x-Math.cos(a)*w+o,y-Math.sin(a)*w+o);g.quadraticCurveTo(x+w*.05,y,x+Math.cos(a)*w+o,y+Math.sin(a)*w+o);g.stroke()}}
+  for(let i=0;i<n*110;i++){g.strokeStyle=`rgba(246,241,229,${.25+rnd()*.5})`;g.lineWidth=.8+rnd()*2.6;const x=rnd()*w,y=rnd()*h,a=.5+rnd()*.9,l=rnd()*rnd()*w*.24;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  g.globalCompositeOperation='destination-out';for(let i=0;i<n*260;i++){const e=E[rnd()*E.length|0],r=w*(.001+rnd()*rnd()*rnd()*.02),a=rnd()*3;g.beginPath();g.ellipse(e[0]+rnd()*q,e[1]+rnd()*q,r*2.2,r,a,0,7);g.fill()}
+  for(let i=0;i<Math.round(n*4);i++){const e=E[rnd()*E.length|0];g.beginPath();for(let a=0;a<6.28;a+=.5){const r=w*.045*(.45+rnd()*.7);g.lineTo(e[0]+Math.cos(a)*r,e[1]+Math.sin(a)*r)}g.fill()}g.restore()}
+
 function sticker(id,px,draw0,mask,o={}){
   const s=S(id),w=s.w*1.1,h=s.h*1.1,cw=px*1.1|0,ch=cw*h/w|0,ox=cw*.0455,k=px/100,put=e=>{if(s.side==='b')back.add(e);(parts[id]=parts[id]||[]).push(e);return e};
   const geo=new T.PlaneGeometry(w,h,26,26),mk=(m,z)=>{const e=new T.Mesh(geo,m);e.position.set(s.x,s.y,F+z);e.rotation.z=s.r;(s.side==='b'?back:L[0]).add(e);(parts[id]=parts[id]||[]).push(e);return e};
-  const paint=(g,f)=>{g.save();g.translate(ox,ch*.0455);g.scale(k,k);f(g);g.restore()};const ac0=canvas(cw,ch,g=>{paint(g,draw0);if(!s.img||s.fresh)age(g,cw,ch)});if(!s.img){const c2=canvas(cw,ch,g=>{g.drawImage(ac0,0,0);if(o.over)paint(g,o.over)});art[id]=c2.toDataURL()}
+  const paint=(g,f)=>{g.save();g.translate(ox,ch*.0455);g.scale(k,k);f(g);g.restore()};const ac0=canvas(cw,ch,g=>{paint(g,draw0);if(s.feel)FEEL[s.feel].skin?.(g,cw,ch,k,ox);if(s.worn)tear(g,cw,ch,s.worn);if(!s.img&&!s.worn)age(g,cw,ch)});if(!s.img){const c2=canvas(cw,ch,g=>{g.drawImage(ac0,0,0);if(o.over)paint(g,o.over)});art[id]=c2.toDataURL()}
   // what is left on the metal: a paler, sticky outline
   const mark=canvas(cw/2|0,ch/2|0,g=>{g.drawImage(ac0,0,0,cw/2,ch/2);g.globalCompositeOperation='source-in';g.fillStyle='#e9e6dc';g.fillRect(0,0,cw,ch);g.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.6})`;g.fillRect(rnd()*cw/2,rnd()*ch/2,1+rnd()*14,1+rnd()*4)}});
   const ghost=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex(mark),transparent:true,opacity:.6,roughness:.9,depthWrite:false}));ghost.position.set(s.x,s.y,F+.006);ghost.rotation.z=s.r;(s.side==='b'?back:L[0]).add(ghost);parts[id]=[ghost];
-  const tx0=tex(ac0);mk(new T.MeshPhysicalMaterial({map:tx0,transparent:true,alphaTest:.06,...(o.shine?{roughness:.16,metalness:.55,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.5}:{roughness:.62,envMapIntensity:.5})}),.01);
+  const tx0=tex(ac0);mk(new T.MeshPhysicalMaterial({map:tx0,transparent:true,alphaTest:.06,...(o.shine?{roughness:.16,metalness:.55,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.5}:s.feel?FEEL[s.feel].mat(cw,ch,k,ox):{roughness:.62,envMapIntensity:.5})}),.01);
   mk(new T.MeshStandardMaterial({color:0xf1ede2,alphaMap:tex(canvas(cw/2|0,ch/2|0,g=>{g.fillStyle='#000';g.fillRect(0,0,cw,ch);const t=canvas(cw/2|0,ch/2|0,q=>{q.drawImage(ac0,0,0,cw/2,ch/2);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,cw,ch)});g.drawImage(t,0,0)}),1),alphaTest:.4,side:T.BackSide,roughness:.8}),.01);
   if(mask)mk(new T.ShaderMaterial({vertexShader:holoVS,fragmentShader:holoFS,transparent:true,depthWrite:false,uniforms:{m:{value:tex(canvas(cw,ch,g=>{paint(g,mask);if(!o.shine)wearMask(g,cw,ch)}),1)},asp:{value:new T.Vector2(w,h)},amt:{value:o.amt??1},glit:{value:o.glit??.2},cool:{value:o.cool??0}}}),.014);
   if(o.over)mk(new T.MeshBasicMaterial({map:tex(canvas(cw,ch,g=>paint(g,o.over))),transparent:true,depthWrite:false,toneMapped:false}),.018);
