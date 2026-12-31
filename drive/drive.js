@@ -191,9 +191,11 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse={x:e.clientX
 // headline: parts of the sentence throw their pictures onto the page
 const say=$('#home h1'),pop=$('#pop');let said=null;
 function toss(ph){if(ph===said)return;said?.classList.remove('on');said=ph;$('#home').classList.toggle('tossed',!!ph);if(!ph){pop.classList.remove('in');return}
-  ph.classList.add('on');const H=$('#home').getBoundingClientRect(),r=(ph.querySelector('img')||ph).getBoundingClientRect(),w=pop.offsetWidth,x=clamp(r.left+r.width/2-H.left-w/2,8,Math.max(8,H.width-w-32));
-  pop.style.left=x+'px';pop.style.top=say.getBoundingClientRect().bottom-H.top+(innerWidth<=860?8:20)+'px';
-  pop.innerHTML=ph.dataset.p.split(',').map((n,i)=>`<img src="media/${n}.jpg" alt="" style="--i:${i};--x:${Math.round(r.left+r.width/2-H.left-x-w*(i+.5)/3)}px">`).join('');pop.classList.remove('in');void pop.offsetWidth;pop.classList.add('in')}
+  // they hang from the bottom of that part's own little picture, and grow out of it
+  ph.classList.add('on');const im=ph.querySelector('img'),H=$('#home').getBoundingClientRect();let t=0,l=0;for(let e=im;e&&e!==$('#home');e=e.offsetParent){t+=e.offsetTop;l+=e.offsetLeft}
+  const names=ph.dataset.p.split(','),w=pop.offsetWidth,c=l+im.offsetWidth/2,x=clamp(c-w/2,12,Math.max(12,H.width-w-20)),top=t+im.offsetHeight*1.18+8;
+  pop.classList.remove('in');pop.style.left=x+'px';pop.style.top=top+'px';pop.innerHTML=names.map((n,i)=>`<img src="media/${n}.jpg" alt="" style="--i:${i}">`).join('');
+  [...pop.children].forEach(e=>{e.style.setProperty('--x',Math.round(c-x-e.offsetLeft-e.offsetWidth/2)+'px');e.style.setProperty('--y',Math.round(t+im.offsetHeight/2-top-e.offsetTop-e.offsetHeight/2)+'px')});void pop.offsetWidth;pop.classList.add('in')}
 say.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')toss(e.target.closest('.ph'))});say.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')toss(null)});
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const p=e.target.closest?.('.ph');toss(p===said?null:p)});
 say.addEventListener('pointermove',e=>{if(said&&!still){pop.style.setProperty('--mx',(e.clientX/innerWidth*4-1).toFixed(3));pop.style.setProperty('--my',(e.clientY/innerHeight*4-1).toFixed(3))}});
